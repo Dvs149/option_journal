@@ -802,7 +802,94 @@ class TradingAnalyticsService
             'holidays' => $holidays,
             'days' => $daily->values(),
             'weekday_analytics' => $weekdayStats,
+            'month_weeks' => $this->getMonthWeeksPnl($user, $accountId, $year, $month),
         ];
+    }
+
+    /**
+     * Compute P&L, trade counts, and profitability status for each week of the given month.
+     */
+    public function getMonthWeeksPnl(User $user, ?int $accountId, int $year, int $month): array
+    {
+        $account = $accountId 
+            ? $user->tradingAccounts()->find($accountId) 
+            : ($user->defaultAccount ?: $user->tradingAccounts()->first());
+
+        $monthStr = str_pad($month, 2, '0', STR_PAD_LEFT);
+        $prefix = "{$year}-{$monthStr}";
+
+        $startOfMonth = Carbon::createFromDate($year, $month, 1)->startOfMonth()->toDateString();
+        $endOfMonth = Carbon::createFromDate($year, $month, 1)->endOfMonth()->toDateString();
+
+        $trades = Trade::with('orders')
+            ->where('user_id', $user->id)
+            ->when($account, fn($q) => $q->where('trading_account_id', $account->id))
+            ->where(function ($query) use ($startOfMonth, $endOfMonth) {
+                $query->whereBetween('trade_date', [$startOfMonth, $endOfMonth])
+                    ->orWhereBetween('exit_date', [$startOfMonth, $endOfMonth])
+                    ->orWhereHas('orders', function ($q) use ($startOfMonth, $endOfMonth) {
+                        $q->whereBetween('order_date', [$startOfMonth, $endOfMonth]);
+                    });
+            })
+            ->get();
+
+        $trades = $trades->filter(function ($t) use ($prefix) {
+            return str_starts_with($t->effective_date, $prefix);
+        })->values();
+
+        $daysInMonth = Carbon::createFromDate($year, $month, 1)->daysInMonth;
+        $weekDefs = [
+            ['key' => 'week_1', 'week_num' => 1, 'start_day' => 1, 'end_day' => min(7, $daysInMonth)],
+            ['key' => 'week_2', 'week_num' => 2, 'start_day' => min(8, $daysInMonth), 'end_day' => min(14, $daysInMonth)],
+            ['key' => 'week_3', 'week_num' => 3, 'start_day' => min(15, $daysInMonth), 'end_day' => min(21, $daysInMonth)],
+            ['key' => 'week_4', 'week_num' => 4, 'start_day' => min(22, $daysInMonth), 'end_day' => min(28, $daysInMonth)],
+        ];
+        if ($daysInMonth > 28) {
+            $weekDefs[] = [
+                'key' => 'week_5',
+                'week_num' => 5,
+                'start_day' => min(29, $daysInMonth),
+                'end_day' => $daysInMonth,
+            ];
+        }
+
+        $result = [];
+        foreach ($weekDefs as $w) {
+            $wTrades = $trades->filter(function ($t) use ($w) {
+                $day = (int) Carbon::parse($t->effective_date)->format('j');
+                return $day >= $w['start_day'] && $day <= $w['end_day'];
+            });
+            $count = $wTrades->count();
+            $net = (float) $wTrades->sum(function ($t) {
+                if ($t->status === 'OPEN' && (float) $t->net_pnl === 0.0) {
+                    return -abs((float) ($t->total_charges ?? 0));
+                }
+                return (float) ($t->net_pnl ?? 0);
+            });
+
+            $status = 'no_trades';
+            if ($count > 0) {
+                if ($net > 0) {
+                    $status = 'profit';
+                } elseif ($net < 0) {
+                    $status = 'loss';
+                } else {
+                    $status = 'breakeven';
+                }
+            }
+
+            $result[] = [
+                'key' => $w['key'],
+                'week_num' => $w['week_num'],
+                'start_day' => $w['start_day'],
+                'end_day' => $w['end_day'],
+                'trade_count' => $count,
+                'net_pnl' => round($net, 2),
+                'status' => $status,
+            ];
+        }
+
+        return $result;
     }
 
     /**

@@ -13,23 +13,36 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { getMonthWeekRanges } from '../../context/FilterContext';
+import { getMonthWeekRanges, useFilter } from '../../context/FilterContext';
+import { formatINR } from '../../utils/formatters';
+import api from '../../api/client';
 
 export default function Navbar({
-  filter,
-  onFilterChange,
-  dateRangeDisplay,
-  customFrom,
-  customTo,
-  onCustomDateChange,
+  filter: propFilter,
+  onFilterChange: propOnFilterChange,
+  dateRangeDisplay: propDateRangeDisplay,
+  customFrom: propCustomFrom,
+  customTo: propCustomTo,
+  onCustomDateChange: propOnCustomDateChange,
   onOpenMobileSidebar,
 }) {
   const { user } = useAuth();
+  const filterCtx = useFilter();
+
+  const filter = propFilter ?? filterCtx?.filter ?? 'this_month';
+  const onFilterChange = propOnFilterChange ?? filterCtx?.updateFilter ?? (() => {});
+  const dateRangeDisplay = propDateRangeDisplay ?? filterCtx?.dateRangeDisplay ?? '';
+  const customFrom = propCustomFrom ?? filterCtx?.customFrom ?? '';
+  const customTo = propCustomTo ?? filterCtx?.customTo ?? '';
+  const fromDate = filterCtx?.fromDate ?? null;
+  const onCustomDateChange = propOnCustomDateChange ?? filterCtx?.updateCustomDates ?? (() => {});
+
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [localFrom, setLocalFrom] = useState(customFrom || '');
   const [localTo, setLocalTo] = useState(customTo || '');
+  const [weeksPnlMap, setWeeksPnlMap] = useState({});
 
   // Close modals, dropdowns, and notifications on Escape
   useEscapeKey(() => setShowCustomModal(false), showCustomModal);
@@ -44,7 +57,60 @@ export default function Navbar({
     }
   }, [showCustomModal, customFrom, customTo]);
 
-  const monthWeeks = useMemo(() => getMonthWeekRanges(), []);
+  // Determine active reference date for month-weeks calculation
+  const activeDate = useMemo(() => {
+    const dateStr = fromDate || customFrom;
+    if (dateStr) {
+      const parts = String(dateStr).split('-');
+      if (parts.length >= 2) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parts[2] ? parseInt(parts[2], 10) : 1;
+        return new Date(y, m, d);
+      }
+    }
+    return new Date();
+  }, [fromDate, customFrom]);
+
+  const monthWeeks = useMemo(() => getMonthWeekRanges(activeDate), [activeDate]);
+
+  // Fetch month weeks PnL status (profit, loss, no_trades)
+  useEffect(() => {
+    let isMounted = true;
+    const year = activeDate.getFullYear();
+    const month = activeDate.getMonth() + 1;
+
+    const fetchWeeksPnl = async () => {
+      try {
+        const res = await api.get('/calendar/month-weeks', {
+          params: { year, month },
+        });
+        if (isMounted && res.data?.weeks) {
+          const map = {};
+          res.data.weeks.forEach((w) => {
+            map[w.key] = w;
+          });
+          setWeeksPnlMap(map);
+        }
+      } catch (err) {
+        console.error('Failed to fetch month weeks P&L', err);
+      }
+    };
+
+    fetchWeeksPnl();
+
+    const handleRefresh = () => {
+      fetchWeeksPnl();
+    };
+
+    window.addEventListener('trades-updated', handleRefresh);
+    window.addEventListener('focus', handleRefresh);
+    return () => {
+      isMounted = false;
+      window.removeEventListener('trades-updated', handleRefresh);
+      window.removeEventListener('focus', handleRefresh);
+    };
+  }, [activeDate]);
 
   const filterOptions = [
     { key: 'today', label: "Today" },
@@ -134,17 +200,39 @@ export default function Navbar({
         <div className="flex items-center p-0.5 rounded-xl bg-[#162033] light:bg-slate-100 border border-[#1e293b] light:border-slate-200 shadow-sm shrink-0">
           {monthWeeks.map((w, idx) => {
             const isSelected = filter === w.key || filter === w.alias;
+            const wData = weeksPnlMap[w.key];
+            const isProfit = wData?.status === 'profit';
+            const isLoss = wData?.status === 'loss';
+
+            let colorClasses =
+              'text-slate-400 hover:text-white light:text-slate-500 light:hover:text-slate-900 hover:bg-[#1f2d47] light:hover:bg-slate-200 font-semibold';
+            if (isSelected) {
+              colorClasses = 'bg-blue-600 text-white shadow-sm font-bold';
+            } else if (isProfit) {
+              colorClasses =
+                'text-emerald-400 light:text-emerald-600 hover:text-emerald-300 light:hover:text-emerald-700 hover:bg-emerald-500/10 font-semibold';
+            } else if (isLoss) {
+              colorClasses =
+                'text-[#f97316] light:text-orange-600 hover:text-orange-300 light:hover:text-orange-700 hover:bg-orange-500/10 font-semibold';
+            }
+
+            let tooltip = `${w.label} (${w.dateHint})${w.isCurrent ? ' • Current Week' : ''}`;
+            if (wData) {
+              if (wData.trade_count > 0) {
+                const sign = wData.net_pnl > 0 ? '+' : '';
+                tooltip += `\nNet P&L: ${sign}${formatINR(wData.net_pnl, true)} (${wData.trade_count} trade${wData.trade_count > 1 ? 's' : ''})`;
+              } else {
+                tooltip += '\nNo trades';
+              }
+            }
+
             return (
               <button
                 key={w.key}
                 type="button"
                 onClick={() => onFilterChange(isSelected ? 'this_month' : w.key)}
-                title={`${w.label} (${w.dateHint})${w.isCurrent ? ' • Current Week' : ''}`}
-                className={`px-2 sm:px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-blue-600 text-white shadow-sm font-bold'
-                    : 'text-slate-400 hover:text-white light:text-slate-600 light:hover:text-slate-900 hover:bg-[#1f2d47] light:hover:bg-slate-200'
-                }`}
+                title={tooltip}
+                className={`px-2 sm:px-2.5 py-1 text-xs rounded-lg transition-all cursor-pointer ${colorClasses}`}
               >
                 {idx + 1}w
               </button>

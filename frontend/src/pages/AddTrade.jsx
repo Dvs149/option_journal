@@ -883,6 +883,7 @@ export default function AddTrade() {
         }
       }
       setSuccessMessage('Trade successfully saved and recorded in journal!');
+      window.dispatchEvent(new CustomEvent('trades-updated'));
 
       if (keepOpen) {
         const curIdx = form.index_name || 'NIFTY';

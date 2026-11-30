@@ -189,4 +189,104 @@ class TradeApiTest extends TestCase
         $this->assertEquals('SELL', $ordersT1[1]->order_type);
         $this->assertLessThan($ordersT1[1]->id, $ordersT1[0]->id);
     }
+
+    public function test_month_weeks_pnl_summary(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+
+        $token = $user->createToken('test_token')->plainTextToken;
+
+        // Create a profitable trade in week 1 (Nov 3)
+        $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => '2026-11-03',
+            'exit_date' => '2026-11-03',
+            'index_name' => 'NIFTY',
+            'trading_type' => 'Intraday',
+            'strategy_name' => 'Directional CE',
+            'option_type' => 'CE',
+            'strike_price' => 24800,
+            'entry_premium' => 100.00,
+            'exit_premium' => 150.00,
+            'quantity' => 100,
+            'lots' => 2,
+            'brokerage' => 40.00,
+            'exchange_charges' => 10.00,
+            'gst' => 9.00,
+            'sebi_charges' => 0.20,
+            'stamp_duty' => 3.00,
+            'stt' => 25.00,
+            'total_charges' => 87.20,
+            'gross_pnl' => 5000.00,
+            'net_pnl' => 4912.80,
+            'status' => 'CLOSED',
+        ]);
+
+        // Create a loss trade in week 2 (Nov 10)
+        $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => '2026-11-10',
+            'exit_date' => '2026-11-10',
+            'index_name' => 'BANKNIFTY',
+            'trading_type' => 'Intraday',
+            'strategy_name' => 'Directional PE',
+            'option_type' => 'PE',
+            'strike_price' => 51000,
+            'entry_premium' => 200.00,
+            'exit_premium' => 150.00,
+            'quantity' => 30,
+            'lots' => 2,
+            'brokerage' => 40.00,
+            'exchange_charges' => 10.00,
+            'gst' => 9.00,
+            'sebi_charges' => 0.20,
+            'stamp_duty' => 3.00,
+            'stt' => 25.00,
+            'total_charges' => 87.20,
+            'gross_pnl' => -1500.00,
+            'net_pnl' => -1587.20,
+            'status' => 'CLOSED',
+        ]);
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/calendar/month-weeks?year=2026&month=11');
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'year' => 2026,
+                'month' => 11,
+            ]);
+
+        $weeks = $res->json('weeks');
+        $this->assertCount(5, $weeks);
+
+        // Week 1: profitable
+        $this->assertEquals('week_1', $weeks[0]['key']);
+        $this->assertEquals('profit', $weeks[0]['status']);
+        $this->assertEquals(1, $weeks[0]['trade_count']);
+        $this->assertGreaterThan(0, $weeks[0]['net_pnl']);
+
+        // Week 2: loss
+        $this->assertEquals('week_2', $weeks[1]['key']);
+        $this->assertEquals('loss', $weeks[1]['status']);
+        $this->assertEquals(1, $weeks[1]['trade_count']);
+        $this->assertLessThan(0, $weeks[1]['net_pnl']);
+
+        // Week 3, 4, 5: no trades
+        $this->assertEquals('week_3', $weeks[2]['key']);
+        $this->assertEquals('no_trades', $weeks[2]['status']);
+        $this->assertEquals(0, $weeks[2]['trade_count']);
+
+        $this->assertEquals('week_4', $weeks[3]['key']);
+        $this->assertEquals('no_trades', $weeks[3]['status']);
+
+        $this->assertEquals('week_5', $weeks[4]['key']);
+        $this->assertEquals('no_trades', $weeks[4]['status']);
+    }
 }

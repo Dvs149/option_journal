@@ -27,4 +27,23 @@ class CalendarController extends Controller
 
         return response()->json($calendarData);
     }
+
+    public function monthWeeks(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $accountId = $request->input('trading_account_id');
+        $now = Carbon::today('Asia/Kolkata');
+
+        $year = (int) $request->input('year', $now->year);
+        $month = (int) $request->input('month', $now->month);
+
+        $weeks = $this->analyticsService->getMonthWeeksPnl($user, $accountId, $year, $month);
+
+        return response()->json([
+            'status' => 'success',
+            'year' => $year,
+            'month' => $month,
+            'weeks' => $weeks,
+        ]);
+    }
 }

@@ -559,6 +559,8 @@ export default function AllTrades() {
       setSelectedRowIds(new Set());
       setShowBulkDeleteModal(false);
 
+      window.dispatchEvent(new CustomEvent('trades-updated'));
+
       if (selectedOnCurrentPageCount === trades.length && page > 1) {
         setPage((p) => p - 1);
       } else {
@@ -871,6 +873,7 @@ export default function AllTrades() {
       if (selectedTrade?.id === tradeToDelete.id) {
         setSelectedTrade(null);
       }
+      window.dispatchEvent(new CustomEvent('trades-updated'));
       fetchTrades();
       fetchStats();
       setTimeout(() => setFeedbackMessage(''), 3000);

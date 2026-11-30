@@ -67,6 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('trades', TradeController::class);
 
     // Trading Calendar & Heatmap
+    Route::get('/calendar/month-weeks', [CalendarController::class, 'monthWeeks']);
     Route::get('/calendar', [CalendarController::class, 'index']);
 
     // Real-Time Option Chain (NSE & BSE)
