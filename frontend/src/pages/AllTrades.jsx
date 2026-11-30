@@ -1789,9 +1789,9 @@ export default function AllTrades() {
                       { key: 'yesterday', label: 'Yesterday' },
                       { key: 'tomorrow', label: 'Next Working Day' },
                       { key: 'this_week', label: 'This Week' },
-                      ...getMonthWeekRanges().map((w) => ({
+                      ...getMonthWeekRanges().map((w, idx) => ({
                         key: w.key,
-                        label: w.label,
+                        label: `${idx + 1}w (${w.label})`,
                       })),
                       { key: 'this_year', label: 'This Year' },
                       { key: 'all', label: 'All Time' },
