@@ -693,13 +693,82 @@ class TradingAnalyticsService
     }
 
     /**
-     * Heatmap and Calendar month data.
+     * Resolve target trading account or default account for user.
+     */
+    protected function resolveCalendarAccount(User $user, ?int $accountId): ?TradingAccount
+    {
+        return $accountId
+            ? $user->tradingAccounts()->find($accountId)
+            : ($user->defaultAccount ?: $user->tradingAccounts()->first());
+    }
+
+    /**
+     * Effective net P&L for a single trade (handles open trades with charges).
+     */
+    protected function computeEffectiveTradeNetPnl(Trade $trade): float
+    {
+        if ($trade->status === 'OPEN' && (float) $trade->net_pnl === 0.0) {
+            return -abs((float) ($trade->total_charges ?? 0));
+        }
+        return (float) ($trade->net_pnl ?? 0);
+    }
+
+    /**
+     * Sum effective net P&L across a collection of trades.
+     */
+    protected function computeEffectiveTradesNetPnl(Collection $trades): float
+    {
+        return (float) $trades->sum(fn($t) => $this->computeEffectiveTradeNetPnl($t));
+    }
+
+    /**
+     * Serialize trade consistently for calendar day/month/year inspection tables.
+     */
+    protected function formatTradeForCalendar(Trade $t): array
+    {
+        $arr = $t->toArray();
+        $arr['time'] = $t->effective_time;
+        $arr['trade_date'] = $t->trade_date instanceof \DateTimeInterface ? $t->trade_date->format('Y-m-d') : (string) $t->trade_date;
+        $arr['exit_date'] = $t->exit_date ? ($t->exit_date instanceof \DateTimeInterface ? $t->exit_date->format('Y-m-d') : (string) $t->exit_date) : null;
+        $arr['expiry_date'] = $t->expiry_date ? ($t->expiry_date instanceof \DateTimeInterface ? $t->expiry_date->format('Y-m-d') : (string) $t->expiry_date) : null;
+        $arr['effective_date'] = $t->effective_date;
+        $arr['gross_profit'] = (float) $t->gross_profit;
+        $arr['gross_loss'] = (float) $t->gross_loss;
+        $arr['total_charges'] = (float) $t->total_charges;
+        $arr['net_pnl'] = (float) $t->net_pnl;
+        $arr['lots'] = (int) ($t->lots ?? 1);
+        return $arr;
+    }
+
+    /**
+     * Collect all distinct years containing trades (plus current year), sorted ascending.
+     */
+    protected function getAvailableYearsForAccount(User $user, ?TradingAccount $account): array
+    {
+        $currentYear = Carbon::today('Asia/Kolkata')->year;
+        $dates = Trade::with('orders')
+            ->where('user_id', $user->id)
+            ->when($account, fn($q) => $q->where('trading_account_id', $account->id))
+            ->get()
+            ->map(fn($t) => (int) substr($t->effective_date, 0, 4))
+            ->filter(fn($y) => $y >= 2000 && $y <= 2100)
+            ->unique()
+            ->values()
+            ->all();
+
+        if (!in_array($currentYear, $dates, true)) {
+            $dates[] = $currentYear;
+        }
+        sort($dates);
+        return array_values($dates);
+    }
+
+    /**
+     * Heatmap and Calendar month data (Day-wise view).
      */
     public function getTradingCalendar(User $user, ?int $accountId, int $year, int $month): array
     {
-        $account = $accountId 
-            ? $user->tradingAccounts()->find($accountId) 
-            : ($user->defaultAccount ?: $user->tradingAccounts()->first());
+        $account = $this->resolveCalendarAccount($user, $accountId);
 
         $monthStr = str_pad($month, 2, '0', STR_PAD_LEFT);
         $prefix = "{$year}-{$monthStr}";
@@ -724,12 +793,7 @@ class TradingAnalyticsService
         })->sortBy(fn($t) => $t->effective_date)->values();
 
         $daily = $trades->groupBy(fn($t) => $t->effective_date)->map(function ($dayTrades, $date) {
-            $net = (float) $dayTrades->sum(function ($t) {
-                if ($t->status === 'OPEN' && (float) $t->net_pnl === 0.0) {
-                    return -abs((float) ($t->total_charges ?? 0));
-                }
-                return (float) ($t->net_pnl ?? 0);
-            });
+            $net = $this->computeEffectiveTradesNetPnl($dayTrades);
             $grossP = (float) $dayTrades->sum('gross_profit');
             $grossL = (float) $dayTrades->sum('gross_loss');
             $charges = (float) $dayTrades->sum('total_charges');
@@ -746,45 +810,28 @@ class TradingAnalyticsService
                 'total_charges' => round($charges, 2),
                 'trade_count' => $dayTrades->count(),
                 'status' => $net > 0 ? 'profit' : ($net < 0 ? 'loss' : 'breakeven'),
-                'trades' => $sortedTrades->map(function ($t) {
-                    $arr = $t->toArray();
-                    $arr['time'] = $t->effective_time;
-                    $arr['trade_date'] = $t->trade_date instanceof \DateTimeInterface ? $t->trade_date->format('Y-m-d') : (string) $t->trade_date;
-                    $arr['exit_date'] = $t->exit_date ? ($t->exit_date instanceof \DateTimeInterface ? $t->exit_date->format('Y-m-d') : (string) $t->exit_date) : null;
-                    $arr['expiry_date'] = $t->expiry_date ? ($t->expiry_date instanceof \DateTimeInterface ? $t->expiry_date->format('Y-m-d') : (string) $t->expiry_date) : null;
-                    $arr['effective_date'] = $t->effective_date;
-                    $arr['gross_profit'] = (float) $t->gross_profit;
-                    $arr['gross_loss'] = (float) $t->gross_loss;
-                    $arr['total_charges'] = (float) $t->total_charges;
-                    $arr['net_pnl'] = (float) $t->net_pnl;
-                    $arr['lots'] = (int) ($t->lots ?? 1);
-                    return $arr;
-                })->values(),
+                'trades' => $sortedTrades->map(fn($t) => $this->formatTradeForCalendar($t))->values(),
             ];
         });
 
         // Weekday analytics (Monday - Friday)
         $weekdayStats = $this->calculateWeekdayAnalytics($trades);
 
-        $totalNet = (float) $trades->sum(function ($t) {
-            if ($t->status === 'OPEN' && (float) $t->net_pnl === 0.0) {
-                return -abs((float) ($t->total_charges ?? 0));
-            }
-            return (float) ($t->net_pnl ?? 0);
-        });
+        $totalNet = $this->computeEffectiveTradesNetPnl($trades);
         $tradingDays = $daily->count();
         $winDays = $daily->where('status', 'profit')->count();
         $lossDays = $daily->where('status', 'loss')->count();
         $initialCapital = $account ? (float) $account->initial_capital : 0.0;
         $totalTrades = $trades->count();
-        $winTrades = $trades->filter(fn($t) => (float) $t->net_pnl > 0)->count();
-        $lossTrades = $trades->filter(fn($t) => (float) $t->net_pnl < 0)->count();
+        $winTrades = $trades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) > 0)->count();
+        $lossTrades = $trades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) < 0)->count();
         $tradeWinRate = $totalTrades > 0 ? round(($winTrades / $totalTrades) * 100, 1) : 0.0;
         $roi = $initialCapital > 0 ? round(($totalNet / $initialCapital) * 100, 2) : 0.0;
 
         $holidays = self::getMarketHolidays($year, $month);
 
         return [
+            'view' => 'day',
             'year' => $year,
             'month' => $month,
             'month_name' => Carbon::createFromDate($year, $month, 1)->format('F'),
@@ -803,6 +850,290 @@ class TradingAnalyticsService
             'days' => $daily->values(),
             'weekday_analytics' => $weekdayStats,
             'month_weeks' => $this->getMonthWeeksPnl($user, $accountId, $year, $month),
+            'available_years' => $this->getAvailableYearsForAccount($user, $account),
+        ];
+    }
+
+    /**
+     * Month-wise Calendar breakdown for a given year (Jan - Dec).
+     */
+    public function getMonthWiseCalendar(User $user, ?int $accountId, int $year): array
+    {
+        $account = $this->resolveCalendarAccount($user, $accountId);
+        $prefix = "{$year}-";
+
+        $startOfYear = Carbon::createFromDate($year, 1, 1)->startOfYear()->toDateString();
+        $endOfYear = Carbon::createFromDate($year, 12, 31)->endOfYear()->toDateString();
+
+        $trades = Trade::with('orders')
+            ->where('user_id', $user->id)
+            ->when($account, fn($q) => $q->where('trading_account_id', $account->id))
+            ->where(function ($query) use ($startOfYear, $endOfYear) {
+                $query->whereBetween('trade_date', [$startOfYear, $endOfYear])
+                    ->orWhereBetween('exit_date', [$startOfYear, $endOfYear])
+                    ->orWhereHas('orders', function ($q) use ($startOfYear, $endOfYear) {
+                        $q->whereBetween('order_date', [$startOfYear, $endOfYear]);
+                    });
+            })
+            ->get();
+
+        $yearTrades = $trades->filter(fn($t) => str_starts_with($t->effective_date, $prefix))
+            ->sortBy(fn($t) => $t->effective_date)
+            ->values();
+
+        $initialCapital = $account ? (float) $account->initial_capital : 0.0;
+        $tradesByMonth = $yearTrades->groupBy(fn($t) => (int) substr($t->effective_date, 5, 2));
+
+        $months = [];
+        $activeMonths = 0;
+        $winMonths = 0;
+        $lossMonths = 0;
+        $totalTradingDays = 0;
+        $totalWinDays = 0;
+        $totalLossDays = 0;
+
+        for ($m = 1; $m <= 12; $m++) {
+            $cDate = Carbon::createFromDate($year, $m, 1);
+            $mTrades = $tradesByMonth->get($m, collect());
+            $count = $mTrades->count();
+            $net = $this->computeEffectiveTradesNetPnl($mTrades);
+            $grossP = (float) $mTrades->sum('gross_profit');
+            $grossL = (float) $mTrades->sum('gross_loss');
+            $charges = (float) $mTrades->sum('total_charges');
+
+            $dailyGroups = $mTrades->groupBy(fn($t) => $t->effective_date);
+            $mDays = $dailyGroups->count();
+            $mWinDays = $dailyGroups->filter(fn($dg) => $this->computeEffectiveTradesNetPnl($dg) > 0)->count();
+            $mLossDays = $dailyGroups->filter(fn($dg) => $this->computeEffectiveTradesNetPnl($dg) < 0)->count();
+
+            $totalTradingDays += $mDays;
+            $totalWinDays += $mWinDays;
+            $totalLossDays += $mLossDays;
+
+            $mWinTrades = $mTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) > 0)->count();
+            $mLossTrades = $mTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) < 0)->count();
+            $mTradeWinRate = $count > 0 ? round(($mWinTrades / $count) * 100, 1) : 0.0;
+            $mRoi = $initialCapital > 0 ? round(($net / $initialCapital) * 100, 2) : 0.0;
+
+            $status = 'no_trades';
+            if ($count > 0) {
+                $activeMonths++;
+                if ($net > 0) {
+                    $status = 'profit';
+                    $winMonths++;
+                } elseif ($net < 0) {
+                    $status = 'loss';
+                    $lossMonths++;
+                } else {
+                    $status = 'breakeven';
+                }
+            }
+
+            $sortedTrades = $mTrades->sortByDesc(fn($t) => $t->effective_date . '-' . str_pad((string) $t->id, 10, '0', STR_PAD_LEFT))->values();
+
+            $months[] = [
+                'year' => $year,
+                'month' => $m,
+                'month_name' => $cDate->format('F'),
+                'short_name' => $cDate->format('M'),
+                'net_pnl' => round($net, 2),
+                'gross_profit' => round($grossP, 2),
+                'gross_loss' => round($grossL, 2),
+                'total_charges' => round($charges, 2),
+                'trade_count' => $count,
+                'winning_trades' => $mWinTrades,
+                'losing_trades' => $mLossTrades,
+                'trade_win_rate' => $mTradeWinRate,
+                'trading_days' => $mDays,
+                'winning_days' => $mWinDays,
+                'losing_days' => $mLossDays,
+                'roi' => $mRoi,
+                'status' => $status,
+                'trades' => $sortedTrades->map(fn($t) => $this->formatTradeForCalendar($t))->values(),
+            ];
+        }
+
+        $totalNet = $this->computeEffectiveTradesNetPnl($yearTrades);
+        $totalTrades = $yearTrades->count();
+        $winTrades = $yearTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) > 0)->count();
+        $lossTrades = $yearTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) < 0)->count();
+        $tradeWinRate = $totalTrades > 0 ? round(($winTrades / $totalTrades) * 100, 1) : 0.0;
+        $roi = $initialCapital > 0 ? round(($totalNet / $initialCapital) * 100, 2) : 0.0;
+
+        return [
+            'view' => 'month',
+            'year' => $year,
+            'total_net_pnl' => round($totalNet, 2),
+            'gross_profit' => round((float) $yearTrades->sum('gross_profit'), 2),
+            'gross_loss' => round((float) $yearTrades->sum('gross_loss'), 2),
+            'total_charges' => round((float) $yearTrades->sum('total_charges'), 2),
+            'initial_capital' => $initialCapital,
+            'roi' => $roi,
+            'total_trades' => $totalTrades,
+            'winning_trades' => $winTrades,
+            'losing_trades' => $lossTrades,
+            'trade_win_rate' => $tradeWinRate,
+            'total_trading_months' => $activeMonths,
+            'winning_months' => $winMonths,
+            'losing_months' => $lossMonths,
+            'no_trade_months' => 12 - $activeMonths,
+            'win_rate' => $activeMonths > 0 ? round(($winMonths / $activeMonths) * 100, 1) : 0.0,
+            'total_trading_days' => $totalTradingDays,
+            'winning_days' => $totalWinDays,
+            'losing_days' => $totalLossDays,
+            'months' => $months,
+            'weekday_analytics' => $this->calculateWeekdayAnalytics($yearTrades),
+            'available_years' => $this->getAvailableYearsForAccount($user, $account),
+        ];
+    }
+
+    /**
+     * Year-wise Calendar breakdown across all years.
+     */
+    public function getYearWiseCalendar(User $user, ?int $accountId): array
+    {
+        $account = $this->resolveCalendarAccount($user, $accountId);
+        $initialCapital = $account ? (float) $account->initial_capital : 0.0;
+
+        $allTrades = Trade::with('orders')
+            ->where('user_id', $user->id)
+            ->when($account, fn($q) => $q->where('trading_account_id', $account->id))
+            ->get()
+            ->sortBy(fn($t) => $t->effective_date)
+            ->values();
+
+        $tradesByYear = $allTrades->groupBy(fn($t) => (int) substr($t->effective_date, 0, 4));
+        $currentYear = Carbon::today('Asia/Kolkata')->year;
+
+        $tradeYears = $tradesByYear->keys()->filter(fn($y) => $y >= 2000 && $y <= 2100)->all();
+        $minYear = !empty($tradeYears) ? min(min($tradeYears), $currentYear - 3) : ($currentYear - 3);
+        $maxYear = !empty($tradeYears) ? max(max($tradeYears), $currentYear) : $currentYear;
+
+        $yearList = range($minYear, $maxYear);
+
+        $years = [];
+        $activeYears = 0;
+        $winYears = 0;
+        $lossYears = 0;
+        $totalActiveMonths = 0;
+        $totalWinMonths = 0;
+        $totalLossMonths = 0;
+
+        foreach ($yearList as $yr) {
+            $yTrades = $tradesByYear->get($yr, collect());
+            $count = $yTrades->count();
+            $net = $this->computeEffectiveTradesNetPnl($yTrades);
+            $grossP = (float) $yTrades->sum('gross_profit');
+            $grossL = (float) $yTrades->sum('gross_loss');
+            $charges = (float) $yTrades->sum('total_charges');
+
+            $monthlyGroups = $yTrades->groupBy(fn($t) => (int) substr($t->effective_date, 5, 2));
+            $yMonthsCount = $monthlyGroups->count();
+            $yWinMonths = 0;
+            $yLossMonths = 0;
+            $bestMonth = null;
+            $worstMonth = null;
+
+            foreach ($monthlyGroups as $mNum => $mGroup) {
+                $mNet = $this->computeEffectiveTradesNetPnl($mGroup);
+                if ($mNet > 0) $yWinMonths++;
+                elseif ($mNet < 0) $yLossMonths++;
+
+                $mName = Carbon::createFromDate($yr, (int) $mNum, 1)->format('M Y');
+                if ($bestMonth === null || $mNet > $bestMonth['net_pnl']) {
+                    $bestMonth = ['month' => (int) $mNum, 'month_name' => $mName, 'net_pnl' => round($mNet, 2)];
+                }
+                if ($worstMonth === null || $mNet < $worstMonth['net_pnl']) {
+                    $worstMonth = ['month' => (int) $mNum, 'month_name' => $mName, 'net_pnl' => round($mNet, 2)];
+                }
+            }
+
+            $totalActiveMonths += $yMonthsCount;
+            $totalWinMonths += $yWinMonths;
+            $totalLossMonths += $yLossMonths;
+
+            $dailyGroups = $yTrades->groupBy(fn($t) => $t->effective_date);
+            $yDaysCount = $dailyGroups->count();
+            $yWinDays = $dailyGroups->filter(fn($dg) => $this->computeEffectiveTradesNetPnl($dg) > 0)->count();
+            $yLossDays = $dailyGroups->filter(fn($dg) => $this->computeEffectiveTradesNetPnl($dg) < 0)->count();
+
+            $yWinTrades = $yTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) > 0)->count();
+            $yLossTrades = $yTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) < 0)->count();
+            $yTradeWinRate = $count > 0 ? round(($yWinTrades / $count) * 100, 1) : 0.0;
+            $yRoi = $initialCapital > 0 ? round(($net / $initialCapital) * 100, 2) : 0.0;
+
+            $status = 'no_trades';
+            if ($count > 0) {
+                $activeYears++;
+                if ($net > 0) {
+                    $status = 'profit';
+                    $winYears++;
+                } elseif ($net < 0) {
+                    $status = 'loss';
+                    $lossYears++;
+                } else {
+                    $status = 'breakeven';
+                }
+            }
+
+            $sortedTrades = $yTrades->sortByDesc(fn($t) => $t->effective_date . '-' . str_pad((string) $t->id, 10, '0', STR_PAD_LEFT))->values();
+
+            $years[] = [
+                'year' => $yr,
+                'net_pnl' => round($net, 2),
+                'gross_profit' => round($grossP, 2),
+                'gross_loss' => round($grossL, 2),
+                'total_charges' => round($charges, 2),
+                'trade_count' => $count,
+                'winning_trades' => $yWinTrades,
+                'losing_trades' => $yLossTrades,
+                'trade_win_rate' => $yTradeWinRate,
+                'active_months' => $yMonthsCount,
+                'winning_months' => $yWinMonths,
+                'losing_months' => $yLossMonths,
+                'trading_days' => $yDaysCount,
+                'winning_days' => $yWinDays,
+                'losing_days' => $yLossDays,
+                'roi' => $yRoi,
+                'status' => $status,
+                'best_month' => $bestMonth,
+                'worst_month' => $worstMonth,
+                'trades' => $sortedTrades->map(fn($t) => $this->formatTradeForCalendar($t))->values(),
+            ];
+        }
+
+        $totalNet = $this->computeEffectiveTradesNetPnl($allTrades);
+        $totalTrades = $allTrades->count();
+        $winTrades = $allTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) > 0)->count();
+        $lossTrades = $allTrades->filter(fn($t) => $this->computeEffectiveTradeNetPnl($t) < 0)->count();
+        $tradeWinRate = $totalTrades > 0 ? round(($winTrades / $totalTrades) * 100, 1) : 0.0;
+        $roi = $initialCapital > 0 ? round(($totalNet / $initialCapital) * 100, 2) : 0.0;
+
+        return [
+            'view' => 'year',
+            'start_year' => $minYear,
+            'end_year' => $maxYear,
+            'total_net_pnl' => round($totalNet, 2),
+            'gross_profit' => round((float) $allTrades->sum('gross_profit'), 2),
+            'gross_loss' => round((float) $allTrades->sum('gross_loss'), 2),
+            'total_charges' => round((float) $allTrades->sum('total_charges'), 2),
+            'initial_capital' => $initialCapital,
+            'roi' => $roi,
+            'total_trades' => $totalTrades,
+            'winning_trades' => $winTrades,
+            'losing_trades' => $lossTrades,
+            'trade_win_rate' => $tradeWinRate,
+            'total_trading_years' => $activeYears,
+            'winning_years' => $winYears,
+            'losing_years' => $lossYears,
+            'no_trade_years' => count($yearList) - $activeYears,
+            'win_rate' => $activeYears > 0 ? round(($winYears / $activeYears) * 100, 1) : 0.0,
+            'total_trading_months' => $totalActiveMonths,
+            'winning_months' => $totalWinMonths,
+            'losing_months' => $totalLossMonths,
+            'years' => $years,
+            'weekday_analytics' => $this->calculateWeekdayAnalytics($allTrades),
+            'available_years' => $yearList,
         ];
     }
 

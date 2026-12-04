@@ -20,10 +20,15 @@ class CalendarController extends Controller
         $accountId = $request->input('trading_account_id');
         $now = Carbon::today('Asia/Kolkata');
 
+        $view = strtolower((string) $request->input('view', 'day'));
         $year = (int) $request->input('year', $now->year);
         $month = (int) $request->input('month', $now->month);
 
-        $calendarData = $this->analyticsService->getTradingCalendar($user, $accountId, $year, $month);
+        $calendarData = match ($view) {
+            'month' => $this->analyticsService->getMonthWiseCalendar($user, $accountId, $year),
+            'year' => $this->analyticsService->getYearWiseCalendar($user, $accountId),
+            default => $this->analyticsService->getTradingCalendar($user, $accountId, $year, $month),
+        };
 
         return response()->json($calendarData);
     }

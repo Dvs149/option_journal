@@ -289,4 +289,101 @@ class TradeApiTest extends TestCase
         $this->assertEquals('week_5', $weeks[4]['key']);
         $this->assertEquals('no_trades', $weeks[4]['status']);
     }
+
+    public function test_calendar_month_wise_and_year_wise_views(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+
+        $baseTrade = [
+            'trading_account_id' => $account->id,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'Intraday',
+            'strategy_name' => 'Directional CE',
+            'option_type' => 'CE',
+            'strike_price' => 24800,
+            'entry_premium' => 100.00,
+            'exit_premium' => 150.00,
+            'quantity' => 100,
+            'lots' => 2,
+            'brokerage' => 40.00,
+            'exchange_charges' => 10.00,
+            'gst' => 9.00,
+            'sebi_charges' => 0.20,
+            'stamp_duty' => 3.00,
+            'stt' => 25.00,
+            'total_charges' => 87.20,
+            'status' => 'CLOSED',
+        ];
+
+        // 2025 Nov profitable
+        $user->trades()->create(array_merge($baseTrade, [
+            'trade_date' => '2025-11-12',
+            'exit_date' => '2025-11-12',
+            'gross_pnl' => 6000.00,
+            'net_pnl' => 5912.80,
+        ]));
+
+        // 2026 Oct profitable
+        $user->trades()->create(array_merge($baseTrade, [
+            'trade_date' => '2026-10-05',
+            'exit_date' => '2026-10-05',
+            'gross_pnl' => 8000.00,
+            'net_pnl' => 7912.80,
+        ]));
+
+        // 2026 Nov losing
+        $user->trades()->create(array_merge($baseTrade, [
+            'trade_date' => '2026-11-18',
+            'exit_date' => '2026-11-18',
+            'gross_pnl' => -3000.00,
+            'net_pnl' => -3087.20,
+        ]));
+
+        // 1. Month-wise view for 2026
+        $monthRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/calendar?view=month&year=2026');
+
+        $monthRes->assertStatus(200)
+            ->assertJson([
+                'view' => 'month',
+                'year' => 2026,
+                'total_trades' => 2,
+                'winning_months' => 1,
+                'losing_months' => 1,
+            ]);
+
+        $months = $monthRes->json('months');
+        $this->assertCount(12, $months);
+        $this->assertEquals('profit', $months[9]['status']); // Oct (index 9)
+        $this->assertEquals(7912.80, $months[9]['net_pnl']);
+        $this->assertEquals('loss', $months[10]['status']); // Nov (index 10)
+        $this->assertEquals(-3087.20, $months[10]['net_pnl']);
+        $this->assertEquals('no_trades', $months[0]['status']); // Jan
+
+        // 2. Year-wise view
+        $yearRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/calendar?view=year');
+
+        $yearRes->assertStatus(200)
+            ->assertJson([
+                'view' => 'year',
+                'total_trades' => 3,
+                'total_trading_years' => 2,
+                'winning_years' => 2,
+                'losing_years' => 0,
+            ]);
+
+        $years = collect($yearRes->json('years'))->keyBy('year');
+        $this->assertEquals(5912.80, $years[2025]['net_pnl']);
+        $this->assertEquals('profit', $years[2025]['status']);
+        $this->assertEquals(4825.60, $years[2026]['net_pnl']);
+        $this->assertEquals('profit', $years[2026]['status']);
+        $this->assertEquals(2, $years[2026]['active_months']);
+    }
 }
