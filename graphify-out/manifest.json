@@ -964,8 +964,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/AllTrades.jsx": {
-    "mtime": 1796607686.4798577,
-    "ast_hash": "0e00e3f597e5e569e37dd7b02c17e3ae",
+    "mtime": 1796613338.2602289,
+    "ast_hash": "e6e3de623b2b4e4d264bc8ae92b13410",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/AddTrade.jsx": {
@@ -2034,8 +2034,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/utils/holidays.js": {
-    "mtime": 1794421232.0112453,
-    "ast_hash": "f90cbc5100d973ba7bb4c4ff5d701607",
+    "mtime": 1796613447.1438231,
+    "ast_hash": "0726c9532df327876a6238da923773df",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/Zerodha.jsx": {
@@ -2254,8 +2254,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/hooks/useLivePnl.js": {
-    "mtime": 1796604928.8334687,
-    "ast_hash": "b30b53b3a429f84a1167c7a55ea2a244",
+    "mtime": 1796613447.1938324,
+    "ast_hash": "62775d9fb145ca0254cb924a5109e91a",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/app/Services/LivePnlService.php": {

@@ -174,6 +174,8 @@ export default function AllTrades() {
     liveLoading,
     autoRefresh,
     setAutoRefresh,
+    isMarketOpen,
+    marketStatusReason,
     refreshLivePnl,
   } = useLivePnl({
     enabled: statusFilter !== 'CLOSED',
@@ -1648,7 +1650,7 @@ export default function AllTrades() {
                   : 'Live MTM unrealized P&L across open positions'
               }
             >
-              <span className={`w-2 h-2 rounded-full ${hasLiveMtm ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${hasLiveMtm ? (isMarketOpen && autoRefresh ? 'bg-emerald-400 animate-pulse' : 'bg-emerald-400') : 'bg-amber-400'}`} />
               <Activity className="w-3.5 h-3.5 opacity-80" />
               <span>
                 Live MTM:{' '}
@@ -1669,13 +1671,21 @@ export default function AllTrades() {
               type="button"
               onClick={() => setAutoRefresh((v) => !v)}
               className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                autoRefresh
+                autoRefresh && isMarketOpen
                   ? 'bg-blue-600/15 border-blue-500/40 text-blue-400'
+                  : autoRefresh && !isMarketOpen
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                   : 'bg-[#121b2d] light:bg-white border-[#1e293b] light:border-slate-200 text-slate-400 hover:text-white light:hover:text-slate-900'
               }`}
-              title={autoRefresh ? 'Auto-refreshing LTP every 5s (Click to pause)' : 'Auto-refresh paused (Click to enable)'}
+              title={
+                !autoRefresh
+                  ? 'Auto-refresh manually paused (Click to enable during market hours)'
+                  : isMarketOpen
+                  ? 'Auto-refreshing LTP every 5s during market hours (Click to pause)'
+                  : `${marketStatusReason} — Auto-refresh paused until market opens (Click to disable)`
+              }
             >
-              {autoRefresh ? 'Auto 5s' : 'Paused'}
+              {!autoRefresh ? 'Paused' : isMarketOpen ? 'Auto 5s' : 'Market Closed'}
             </button>
 
             <button

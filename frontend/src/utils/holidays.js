@@ -142,3 +142,51 @@ export const getHolidayMapForMonth = (year, month) => {
 
   return map;
 };
+
+/**
+ * Determine whether Indian equity/F&O markets (NSE/BSE) are currently open in IST.
+ * Live F&O market hours: Monday-Friday, 09:15 to 15:45 IST (effective Dec 7, 2026; 15:30 prior),
+ * excluding exchange holidays.
+ */
+export const getIndianMarketStatus = (now = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+
+  const partMap = {};
+  parts.forEach((p) => {
+    partMap[p.type] = p.value;
+  });
+
+  const istDateStr = `${partMap.year}-${partMap.month}-${partMap.day}`;
+  const weekday = partMap.weekday || '';
+  const hour = parseInt(partMap.hour || '0', 10);
+  const minute = parseInt(partMap.minute || '0', 10);
+  const totalMinutes = hour * 60 + minute;
+
+  if (weekday === 'Sat' || weekday === 'Sun') {
+    return { isOpen: false, reason: 'Weekend (Market Closed)' };
+  }
+
+  const holiday = getMarketHoliday(istDateStr);
+  if (holiday) {
+    return { isOpen: false, reason: `Market Holiday (${holiday.name})` };
+  }
+
+  // Starting Dec 7, 2026: NSE/BSE Equity Derivatives (F&O) trade until 3:45 PM IST (945)
+  const closeMinutes = istDateStr >= '2026-12-07' ? 945 : 930;
+  const hoursLabel = closeMinutes === 945 ? '9:15 AM – 3:45 PM IST' : '9:15 AM – 3:30 PM IST';
+
+  if (totalMinutes < 555 || totalMinutes > closeMinutes) {
+    return { isOpen: false, reason: `After Market Hours (${hoursLabel})` };
+  }
+
+  return { isOpen: true, reason: `Market Hours (${hoursLabel})` };
+};

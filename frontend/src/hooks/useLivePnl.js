@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../api/client';
+import { getIndianMarketStatus } from '../utils/holidays';
 
 /**
  * Polls live LTP & unrealized/net P&L from /api/trades/live-pnl whenever active open/partial
- * trades are present. Automatically pauses while browser tab is hidden.
+ * trades are present during Indian F&O market hours (9:15 AM - 3:45 PM IST, Mon-Fri, non-holidays).
+ * Fetches once on mount/filter change even outside market hours so closing LTPs still load,
+ * and pauses 5s auto-polling outside market hours or while browser tab is hidden.
  */
 export function useLivePnl({ enabled = true, params = {}, autoRefreshMs = 5000 } = {}) {
   const [livePositions, setLivePositions] = useState({});
@@ -19,6 +22,7 @@ export function useLivePnl({ enabled = true, params = {}, autoRefreshMs = 5000 }
   const [liveUpdatedAt, setLiveUpdatedAt] = useState(null);
   const [liveLoading, setLiveLoading] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [marketStatus, setMarketStatus] = useState(() => getIndianMarketStatus());
 
   const reqSeqRef = useRef(0);
   const serializedParams = JSON.stringify(params || {});
@@ -91,20 +95,51 @@ export function useLivePnl({ enabled = true, params = {}, autoRefreshMs = 5000 }
     return () => window.removeEventListener('trades-updated', onUpdated);
   }, [enabled, fetchLive]);
 
-  // Auto-poll only while enabled, autoRefresh is on, and at least one open trade exists
+  // Re-evaluate market open/closed window every 30s and when tab regains focus
   useEffect(() => {
-    if (!enabled || !autoRefresh || autoRefreshMs <= 0 || (liveSummary?.open_count || 0) <= 0) {
+    const syncMarketStatus = () => {
+      const next = getIndianMarketStatus();
+      setMarketStatus((prev) =>
+        prev.isOpen === next.isOpen && prev.reason === next.reason ? prev : next
+      );
+    };
+    syncMarketStatus();
+    const marketTimer = setInterval(syncMarketStatus, 30000);
+    window.addEventListener('focus', syncMarketStatus);
+    return () => {
+      clearInterval(marketTimer);
+      window.removeEventListener('focus', syncMarketStatus);
+    };
+  }, []);
+
+  // Auto-poll ONLY while enabled, autoRefresh is on, inside market hours, and at least one open trade exists
+  useEffect(() => {
+    if (
+      !enabled ||
+      !autoRefresh ||
+      !marketStatus.isOpen ||
+      autoRefreshMs <= 0 ||
+      (liveSummary?.open_count || 0) <= 0
+    ) {
       return undefined;
     }
 
     const timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      if (!getIndianMarketStatus().isOpen) {
+        setMarketStatus(getIndianMarketStatus());
+        return;
+      }
       fetchLive(false);
     }, autoRefreshMs);
 
     const handleVisibility = () => {
       if (typeof document !== 'undefined' && !document.hidden) {
-        fetchLive(false);
+        const next = getIndianMarketStatus();
+        setMarketStatus(next);
+        if (next.isOpen) {
+          fetchLive(false);
+        }
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
@@ -113,7 +148,7 @@ export function useLivePnl({ enabled = true, params = {}, autoRefreshMs = 5000 }
       clearInterval(timer);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [enabled, autoRefresh, autoRefreshMs, liveSummary?.open_count, fetchLive]);
+  }, [enabled, autoRefresh, marketStatus.isOpen, autoRefreshMs, liveSummary?.open_count, fetchLive]);
 
   return {
     livePositions,
@@ -123,6 +158,8 @@ export function useLivePnl({ enabled = true, params = {}, autoRefreshMs = 5000 }
     liveLoading,
     autoRefresh,
     setAutoRefresh,
+    isMarketOpen: marketStatus.isOpen,
+    marketStatusReason: marketStatus.reason,
     refreshLivePnl: () => fetchLive(true),
   };
 }
