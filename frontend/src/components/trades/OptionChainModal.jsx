@@ -42,6 +42,8 @@ export default function OptionChainModal({
   const [selectedExpiry, setSelectedExpiry] = useState(initialExpiry || '');
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
+  const [openTrades, setOpenTrades] = useState([]);
+  const [livePositionMap, setLivePositionMap] = useState({});
   const [searchStrike, setSearchStrike] = useState('');
   const [rangeFilter, setRangeFilter] = useState('15'); // '10' | '15' | '25' | 'all'
   const [viewMode, setViewMode] = useState('standard'); // 'standard' | 'compact' | 'greeks'
@@ -51,12 +53,46 @@ export default function OptionChainModal({
   // Close modal on Escape key press
   useEscapeKey(onClose, isOpen);
 
+  // Fetch active open / partially-closed positions so Option Chain highlights them like Zerodha
+  const fetchOpenPositions = async () => {
+    try {
+      const [tradesRes, liveRes] = await Promise.all([
+        api.get('/trades', { params: { status: 'OPEN_OR_PARTIAL', per_page: 100 } }),
+        api.get('/trades/live-pnl', { params: { status: 'OPEN_OR_PARTIAL' } }).catch(() => ({ data: {} })),
+      ]);
+      const list = Array.isArray(tradesRes.data?.data) ? tradesRes.data.data : [];
+      const liveMap = liveRes.data?.positions || {};
+      const nowMs = Date.now();
+      const istOffsetMs = 5.5 * 3600 * 1000;
+      const toIstYmd = (ms) => new Date(ms + istOffsetMs).toISOString().slice(0, 10);
+      const sevenDaysAgo = toIstYmd(nowMs - 7 * 86400 * 1000);
+      const fourteenDaysAgo = toIstYmd(nowMs - 14 * 86400 * 1000);
+
+      setOpenTrades(
+        list.filter((t) => {
+          if (t.status !== 'OPEN' && t.status !== 'PARTIALLY_CLOSED') return false;
+          if (liveMap[t.id] || liveMap[String(t.id)]) return true;
+          const expStr = t.expiry_date ? String(t.expiry_date).slice(0, 10) : '';
+          const tradeDateStr = (t.effective_date || t.trade_date) ? String(t.effective_date || t.trade_date).slice(0, 10) : '';
+          if (expStr && expStr < sevenDaysAgo && (!tradeDateStr || tradeDateStr < fourteenDaysAgo)) {
+            return false;
+          }
+          return true;
+        })
+      );
+      setLivePositionMap(liveMap);
+    } catch (err) {
+      console.error('Failed to load open positions for option chain:', err);
+    }
+  };
+
   // Sync initial symbol if modal opens with a specific trade's index
   useEffect(() => {
     if (isOpen) {
       if (initialSymbol) setSymbol(initialSymbol.toUpperCase());
       if (initialExpiry) setSelectedExpiry(initialExpiry);
       fetchOptionChain(initialSymbol || symbol, initialExpiry || selectedExpiry);
+      fetchOpenPositions();
     }
   }, [isOpen, initialSymbol, initialExpiry]);
 
@@ -225,6 +261,132 @@ export default function OptionChainModal({
     return m;
   }, [data]);
 
+  // Count open positions per index across all open trades (for index tab badges)
+  const openCountByIndex = useMemo(() => {
+    const counts = {};
+    openTrades.forEach((t) => {
+      const idx = String(t.index_name || '').toUpperCase().replace(/\s+/g, '');
+      if (!idx) return;
+      counts[idx] = (counts[idx] || 0) + (String(t.option_type).toUpperCase() === 'BOTH' ? 2 : 1);
+    });
+    return counts;
+  }, [openTrades]);
+
+  // Map open positions matching current symbol & selected expiry by `${strike}_${CE|PE}`
+  const { openPositionByKey, openLegList, openTotalMtm } = useMemo(() => {
+    const byKey = {};
+    const curSymbol = String(data?.symbol || symbol || '').toUpperCase().replace(/\s+/g, '');
+    const activeExpiryDates = (data?.expiries || []).map((e) => e.date).filter(Boolean);
+    const activeExp = selectedExpiry || data?.selected_expiry || activeExpiryDates[0] || '';
+    const chainLookup = {};
+    (data?.chain || []).forEach((r) => {
+      chainLookup[Math.round(Number(r.strike_price))] = r;
+    });
+
+    openTrades.forEach((t) => {
+      const tIdx = String(t.index_name || '').toUpperCase().replace(/\s+/g, '');
+      if (tIdx !== curSymbol) return;
+
+      const strike = Math.round(Number(t.strike_price || 0));
+      if (!strike) return;
+
+      const liveQ = livePositionMap[t.id] || livePositionMap[String(t.id)] || null;
+      const tradeExp = t.expiry_date ? String(t.expiry_date).slice(0, 10) : '';
+      const resolvedExp = liveQ?.expiry_used && activeExpiryDates.includes(liveQ.expiry_used)
+        ? liveQ.expiry_used
+        : tradeExp && activeExpiryDates.includes(tradeExp)
+        ? tradeExp
+        : activeExpiryDates[0] || '';
+
+      if (activeExp && resolvedExp && resolvedExp !== activeExp) return;
+
+      const qty = Number(t.open_quantity > 0 ? t.open_quantity : t.quantity) || 0;
+      if (qty <= 0) return;
+
+      const firstOrder = Array.isArray(t.orders) && t.orders.length > 0 ? t.orders[0] : null;
+      const isShort = firstOrder ? String(firstOrder.order_type).toUpperCase() === 'SELL' : false;
+      const signedQty = isShort ? -qty : qty;
+      const lots = Number(t.lots || 1);
+      const optType = String(t.option_type || 'CE').toUpperCase();
+      const legTypes = optType === 'BOTH' ? ['CE', 'PE'] : [optType];
+
+      legTypes.forEach((lt) => {
+        if (lt !== 'CE' && lt !== 'PE') return;
+        const entry = lt === 'CE'
+          ? Number(optType === 'BOTH' ? (t.ce_entry_price ?? t.avg_entry_price ?? t.entry_premium) : (t.avg_entry_price ?? t.entry_premium)) || 0
+          : Number(optType === 'BOTH' ? (t.pe_entry_price ?? t.avg_entry_price ?? t.entry_premium) : (t.avg_entry_price ?? t.entry_premium)) || 0;
+
+        const liveLegLtp = liveQ
+          ? Number(
+              optType === 'BOTH'
+                ? (lt === 'CE' ? liveQ.ce_ltp : liveQ.pe_ltp)
+                : liveQ.ltp
+            ) || 0
+          : 0;
+
+        const key = `${strike}_${lt}`;
+        if (!byKey[key]) {
+          byKey[key] = {
+            strike,
+            optType: lt,
+            signedQty: 0,
+            absQty: 0,
+            lots: 0,
+            weightedCost: 0,
+            liveLtp: 0,
+            avgEntry: 0,
+            ltp: 0,
+            mtm: 0,
+          };
+        }
+        byKey[key].signedQty += signedQty;
+        byKey[key].absQty += qty;
+        byKey[key].lots += lots;
+        byKey[key].weightedCost += entry * qty;
+        if (liveLegLtp > 0) {
+          byKey[key].liveLtp = liveLegLtp;
+        }
+      });
+    });
+
+    let totalMtm = 0;
+    const legList = Object.values(byKey)
+      .filter((pos) => pos.signedQty !== 0)
+      .map((pos) => {
+        const row = chainLookup[pos.strike];
+        const chainLtp = row
+          ? Number(pos.optType === 'CE' ? row.call?.ltp : row.put?.ltp) || 0
+          : 0;
+        const effectiveLtp = pos.liveLtp > 0 ? pos.liveLtp : chainLtp;
+        const avgEntry = pos.absQty > 0 ? pos.weightedCost / pos.absQty : 0;
+        const mtm = effectiveLtp > 0 ? (effectiveLtp - avgEntry) * pos.signedQty : 0;
+        totalMtm += mtm;
+        const enriched = {
+          ...pos,
+          avgEntry,
+          ltp: effectiveLtp,
+          mtm,
+        };
+        byKey[`${pos.strike}_${pos.optType}`] = enriched;
+        return enriched;
+      })
+      .sort((a, b) => a.strike - b.strike || a.optType.localeCompare(b.optType));
+
+    return {
+      openPositionByKey: byKey,
+      openLegList: legList,
+      openTotalMtm: Math.round(totalMtm * 100) / 100,
+    };
+  }, [openTrades, livePositionMap, data, symbol, selectedExpiry]);
+
+  const scrollToStrikeRow = (strike) => {
+    if (!tableContainerRef.current) return;
+    const rowEl = tableContainerRef.current.querySelector(`[data-strike="${strike}"]`);
+    if (rowEl) {
+      rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   // Scroll to ATM row when data arrives
   useEffect(() => {
     if (data?.chain && tableContainerRef.current) {
@@ -326,7 +488,10 @@ export default function OptionChainModal({
             <button
               type="button"
               disabled={loading}
-              onClick={() => fetchOptionChain()}
+              onClick={() => {
+                fetchOptionChain();
+                fetchOpenPositions();
+              }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1e293b] light:bg-slate-200 text-slate-300 light:text-slate-700 hover:text-white transition-colors cursor-pointer"
               title="Refresh live option chain"
             >
@@ -350,6 +515,7 @@ export default function OptionChainModal({
           <div className="flex flex-wrap items-center gap-1.5">
             {indicesList.map((idx) => {
               const active = symbol === idx.id;
+              const openIdxCount = openCountByIndex[idx.id] || 0;
               return (
                 <button
                   key={idx.id}
@@ -370,6 +536,14 @@ export default function OptionChainModal({
                   >
                     {idx.exch}
                   </span>
+                  {openIdxCount > 0 && (
+                    <span
+                      className="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+                      title={`${openIdxCount} open position${openIdxCount > 1 ? 's' : ''} in ${idx.id}`}
+                    >
+                      {openIdxCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -549,6 +723,53 @@ export default function OptionChainModal({
           </div>
         )}
 
+        {/* Active Open Positions Strip (like Zerodha Option Chain) */}
+        {openLegList.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-2 border-b border-[#1e293b] light:border-slate-200 bg-emerald-950/20 light:bg-emerald-50/70 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 light:text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Open Positions ({openLegList.length})
+              </span>
+              {openLegList.map((pos) => {
+                const isLong = pos.signedQty > 0;
+                return (
+                  <button
+                    key={`${pos.strike}_${pos.optType}`}
+                    type="button"
+                    onClick={() => scrollToStrikeRow(pos.strike)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[11px] font-mono-numbers transition-all hover:scale-[1.02] cursor-pointer ${
+                      isLong
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-200 light:text-slate-800 hover:border-emerald-400'
+                        : 'bg-rose-500/10 border-rose-500/30 text-slate-200 light:text-slate-800 hover:border-rose-400'
+                    }`}
+                    title={`Jump to ${pos.strike} ${pos.optType} • Avg ₹${pos.avgEntry.toFixed(2)} • ${pos.lots} Lots`}
+                  >
+                    <span className="font-bold">{pos.strike} {pos.optType}</span>
+                    <span className={`px-1 rounded text-[10px] font-extrabold ${isLong ? 'bg-emerald-500/20 text-emerald-300 light:text-emerald-700' : 'bg-rose-500/20 text-rose-300 light:text-rose-700'}`}>
+                      {isLong ? `+${pos.signedQty}` : pos.signedQty}
+                    </span>
+                    <span className="text-slate-400 text-[10px]">
+                      Avg ₹{pos.avgEntry.toFixed(2)}
+                    </span>
+                    {pos.ltp > 0 && (
+                      <span className={`font-bold text-[10px] ${pos.mtm >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {pos.mtm >= 0 ? '+' : ''}{formatINR(pos.mtm, true)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="font-mono-numbers text-xs font-bold flex items-center gap-1.5">
+              <span className="text-slate-400 text-[10px] font-medium">Open MTM:</span>
+              <span className={openTotalMtm >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                {openTotalMtm >= 0 ? '+' : ''}{formatINR(openTotalMtm, true)}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Option Chain Table Area */}
         <div ref={tableContainerRef} className="flex-1 overflow-y-auto overflow-x-auto min-h-[380px]">
           {loading && !data ? (
@@ -634,14 +855,21 @@ export default function OptionChainModal({
                   const isAtm = row.is_atm;
                   const callItm = row.call.itm;
                   const putItm = row.put.itm;
+                  const rowStrikeKey = Math.round(Number(row.strike_price));
+                  const ceOpenPos = openPositionByKey[`${rowStrikeKey}_CE`] || null;
+                  const peOpenPos = openPositionByKey[`${rowStrikeKey}_PE`] || null;
+                  const hasAnyOpenPos = Boolean(ceOpenPos || peOpenPos);
 
                   return (
                     <tr
                       key={row.strike_price}
                       data-atm={isAtm}
+                      data-strike={rowStrikeKey}
                       className={`transition-colors group ${
                         isAtm
                           ? 'bg-cyan-500/10 font-bold border-y-2 border-cyan-500/50'
+                          : hasAnyOpenPos
+                          ? 'bg-emerald-500/[0.04] hover:bg-slate-800/40'
                           : 'hover:bg-slate-800/40'
                       }`}
                     >
@@ -703,15 +931,34 @@ export default function OptionChainModal({
                       {/* CALL: LTP (Clickable) */}
                       <td
                         className={`py-2 px-3 text-right font-bold text-white border-r border-[#1e293b] transition-colors ${
-                          callItm ? 'bg-blue-950/30 text-blue-200' : 'bg-transparent'
+                          ceOpenPos
+                            ? ceOpenPos.signedQty > 0
+                              ? 'bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/40'
+                              : 'bg-rose-500/15 ring-1 ring-inset ring-rose-500/40'
+                            : callItm
+                            ? 'bg-blue-950/30 text-blue-200'
+                            : 'bg-transparent'
                         }`}
                         title={
-                          mode === 'builder'
+                          ceOpenPos
+                            ? `Open Position: ${ceOpenPos.signedQty > 0 ? 'Long' : 'Short'} ${Math.abs(ceOpenPos.signedQty)} (${ceOpenPos.lots}L) • Avg ₹${ceOpenPos.avgEntry.toFixed(2)} • MTM ${ceOpenPos.mtm >= 0 ? '+' : ''}${formatINR(ceOpenPos.mtm, true)}`
+                            : mode === 'builder'
                             ? `Buy or Sell ${row.strike_price} CE @ ₹${row.call.ltp}`
                             : `Click to select ${row.strike_price} CE @ ₹${row.call.ltp}`
                         }
                       >
                         <div className="flex items-center justify-end gap-2">
+                          {ceOpenPos && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold font-mono-numbers leading-none border ${
+                                ceOpenPos.signedQty > 0
+                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                  : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                              }`}
+                            >
+                              {ceOpenPos.signedQty > 0 ? `+${ceOpenPos.signedQty}` : ceOpenPos.signedQty}
+                            </span>
+                          )}
                           {mode === 'builder' && (
                             <div className="flex items-center gap-1 mr-1">
                               <button
@@ -804,6 +1051,12 @@ export default function OptionChainModal({
                         }
                       >
                         <div className="flex items-center justify-center gap-1.5">
+                          {hasAnyOpenPos && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
+                              title="You have an open position at this strike"
+                            />
+                          )}
                           <span className="text-xs">{row.strike_price}</span>
                           {isAtm ? (
                             <span className="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-cyan-400 text-slate-900 shadow-sm animate-pulse">
@@ -820,10 +1073,18 @@ export default function OptionChainModal({
                       {/* PUT: LTP (Clickable) */}
                       <td
                         className={`py-2 px-3 text-left font-bold text-white border-r border-[#1e293b] transition-colors ${
-                          putItm ? 'bg-orange-950/30 text-orange-200' : 'bg-transparent'
+                          peOpenPos
+                            ? peOpenPos.signedQty > 0
+                              ? 'bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/40'
+                              : 'bg-rose-500/15 ring-1 ring-inset ring-rose-500/40'
+                            : putItm
+                            ? 'bg-orange-950/30 text-orange-200'
+                            : 'bg-transparent'
                         }`}
                         title={
-                          mode === 'builder'
+                          peOpenPos
+                            ? `Open Position: ${peOpenPos.signedQty > 0 ? 'Long' : 'Short'} ${Math.abs(peOpenPos.signedQty)} (${peOpenPos.lots}L) • Avg ₹${peOpenPos.avgEntry.toFixed(2)} • MTM ${peOpenPos.mtm >= 0 ? '+' : ''}${formatINR(peOpenPos.mtm, true)}`
+                            : mode === 'builder'
                             ? `Buy or Sell ${row.strike_price} PE @ ₹${row.put.ltp}`
                             : `Click to select ${row.strike_price} PE @ ₹${row.put.ltp}`
                         }
@@ -851,6 +1112,18 @@ export default function OptionChainModal({
                             {row.put.change >= 0 ? '+' : ''}
                             {row.put.change.toFixed(1)}
                           </span>
+
+                          {peOpenPos && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold font-mono-numbers leading-none border ${
+                                peOpenPos.signedQty > 0
+                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                  : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                              }`}
+                            >
+                              {peOpenPos.signedQty > 0 ? `+${peOpenPos.signedQty}` : peOpenPos.signedQty}
+                            </span>
+                          )}
 
                           {mode === 'builder' && (
                             <div className="flex items-center gap-1 ml-1">

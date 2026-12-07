@@ -964,8 +964,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/AllTrades.jsx": {
-    "mtime": 1796009001.40987,
-    "ast_hash": "7a1f3c8343fa146901b21340101ddc8f",
+    "mtime": 1796607686.4798577,
+    "ast_hash": "0e00e3f597e5e569e37dd7b02c17e3ae",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/AddTrade.jsx": {
@@ -984,13 +984,13 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/Dashboard.jsx": {
-    "mtime": 1795763666.4767964,
-    "ast_hash": "dd34308e2f8a30f898eb56235c098e7d",
+    "mtime": 1796605065.7996428,
+    "ast_hash": "0b936fa1183d337cc81917f19cb6bb94",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/TradingCalendar.jsx": {
-    "mtime": 1796357826.5870543,
-    "ast_hash": "44490dbf28d2945eff8737216c44b0d2",
+    "mtime": 1796358017.659968,
+    "ast_hash": "5ef48a0c04c92c3f9ee7bdef6fa8022c",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/pages/Login.jsx": {
@@ -1279,8 +1279,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/app/Http/Controllers/Api/TradeController.php": {
-    "mtime": 1795001897.8107944,
-    "ast_hash": "7891e779fb3b3947b43d3d9dcf5e23b1",
+    "mtime": 1796604849.0655723,
+    "ast_hash": "dbd817ce365dfac15869016efb190fa9",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/app/Http/Controllers/Api/CalendarController.php": {
@@ -1424,8 +1424,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/tests/Feature/TradeApiTest.php": {
-    "mtime": 1796357439.719542,
-    "ast_hash": "a3360686e30b47dbb9a6562a967c1dde",
+    "mtime": 1796607749.797096,
+    "ast_hash": "66f87219771eee3eeeb5f4a25a00155a",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/public/index.php": {
@@ -1444,8 +1444,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/routes/api.php": {
-    "mtime": 1796008436.733602,
-    "ast_hash": "da55e534d042a3d7fde1c55a318b588f",
+    "mtime": 1796604849.0095472,
+    "ast_hash": "f1dc875205823f1a7d0e8920c09d6f14",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/PROJECT_CONTEXT.md": {
@@ -1989,8 +1989,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/components/trades/OptionChainModal.jsx": {
-    "mtime": 1794927263.0366073,
-    "ast_hash": "4ee029d10242472e80e60deacdcf4d37",
+    "mtime": 1796608377.4987183,
+    "ast_hash": "ade49f1821a46c54c27a265947c2cfdb",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/app/Http/Controllers/Api/OptionChainController.php": {
@@ -1999,8 +1999,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/app/Services/OptionChainService.php": {
-    "mtime": 1794923002.2791352,
-    "ast_hash": "69cb2a4aa1ad2889ff774698e42a9870",
+    "mtime": 1796606840.357143,
+    "ast_hash": "957c8ca212ab9f7d5d084c4e88b862f8",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/storage/app/public/screenshots/edH8vdsAITksHX5dZX5RjkRuIvq6yzxyc8T9VAxc.png": {
@@ -2059,8 +2059,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/backend/app/Services/ZerodhaKiteService.php": {
-    "mtime": 1795088704.5506887,
-    "ast_hash": "a6704b850cb3dbe1cb339a284b15e95f",
+    "mtime": 1796606915.1471853,
+    "ast_hash": "c19ba34e985bfa8cb1a7c459f9537f7e",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/components/trades/ZerodhaOrderImportModal.jsx": {
@@ -2251,6 +2251,16 @@
   "/Users/divyeshlunagariya/mern/option_journal/backend/database/migrations/2026_11_27_110000_add_last_read_story_id_to_users_table.php": {
     "mtime": 1795756784.0927017,
     "ast_hash": "b8072e2796adc4a9907c72448e7c00b3",
+    "semantic_hash": ""
+  },
+  "/Users/divyeshlunagariya/mern/option_journal/frontend/src/hooks/useLivePnl.js": {
+    "mtime": 1796604928.8334687,
+    "ast_hash": "b30b53b3a429f84a1167c7a55ea2a244",
+    "semantic_hash": ""
+  },
+  "/Users/divyeshlunagariya/mern/option_journal/backend/app/Services/LivePnlService.php": {
+    "mtime": 1796607672.9032302,
+    "ast_hash": "8a93be0d1213132be1759b5561da3a5b",
     "semantic_hash": ""
   }
 }

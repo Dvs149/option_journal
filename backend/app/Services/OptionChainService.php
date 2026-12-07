@@ -97,7 +97,7 @@ class OptionChainService
     /**
      * Fetch complete Option Chain for index and selected expiry date.
      */
-    public function getOptionChain(string $symbol = 'NIFTY', ?string $targetExpiry = null): array
+    public function getOptionChain(string $symbol = 'NIFTY', ?string $targetExpiry = null, bool $forceRefresh = false): array
     {
         $symbol = strtoupper(trim($symbol));
         if (!isset($this->indexMeta[$symbol])) {
@@ -107,9 +107,13 @@ class OptionChainService
         // 1. Try real NSE / BSE live fetcher script with browser impersonation
         $scriptPath = base_path('scripts/fetch_option_chain.py');
         if (file_exists($scriptPath)) {
-            $cmd = "python3 " . escapeshellarg($scriptPath) . " --symbol=" . escapeshellarg($symbol);
+            $pythonBin = $this->resolvePythonBinary();
+            $cmd = escapeshellcmd($pythonBin) . ' ' . escapeshellarg($scriptPath) . ' --symbol=' . escapeshellarg($symbol);
             if (!empty($targetExpiry)) {
                 $cmd .= " --expiry=" . escapeshellarg($targetExpiry);
+            }
+            if ($forceRefresh) {
+                $cmd .= " --force-refresh";
             }
 
             $output = [];
@@ -301,7 +305,21 @@ class OptionChainService
             'strikes_count' => count($chainData),
             'chain' => $chainData,
             'timestamp' => Carbon::now('Asia/Kolkata')->format('d M Y, h:i:s A'),
+            'source' => 'SIMULATED_BLACK_SCHOLES',
         ];
+    }
+
+    /**
+     * Resolve Python 3 binary path (ensuring Homebrew Python with curl_cffi is found even when web server PATH omits /opt/homebrew/bin).
+     */
+    protected function resolvePythonBinary(): string
+    {
+        foreach (['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3'] as $candidate) {
+            if (is_file($candidate) && is_executable($candidate)) {
+                return $candidate;
+            }
+        }
+        return 'python3';
     }
 
     /**

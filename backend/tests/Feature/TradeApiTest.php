@@ -386,4 +386,386 @@ class TradeApiTest extends TestCase
         $this->assertEquals('profit', $years[2026]['status']);
         $this->assertEquals(2, $years[2026]['active_months']);
     }
+
+    public function test_live_pnl_fetches_ltp_and_computes_realtime_mtm_and_net_pnl(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+        $today = \Carbon\Carbon::today('Asia/Kolkata')->toDateString();
+        $tomorrow = \Carbon\Carbon::today('Asia/Kolkata')->addDay()->toDateString();
+
+        // Open CE trade (BUY 650 @ 137.65)
+        $ceTrade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $tomorrow,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'CE',
+            'strike_price' => 25750,
+            'entry_premium' => 137.65,
+            'avg_entry_price' => 137.65,
+            'quantity' => 650,
+            'open_quantity' => 650,
+            'lots' => 10,
+            'total_charges' => 64.22,
+            'gross_profit' => 0,
+            'gross_loss' => 0,
+            'net_pnl' => -64.22,
+            'status' => 'OPEN',
+        ]);
+        $ceTrade->orders()->create([
+            'user_id' => $user->id,
+            'order_type' => 'BUY',
+            'quantity' => 650,
+            'price' => 137.65,
+            'order_date' => $today,
+            'total_charges' => 64.22,
+        ]);
+
+        // Open PE trade (BUY 650 @ 134.55)
+        $peTrade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $tomorrow,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'PE',
+            'strike_price' => 25750,
+            'entry_premium' => 134.55,
+            'avg_entry_price' => 134.55,
+            'quantity' => 650,
+            'open_quantity' => 650,
+            'lots' => 10,
+            'total_charges' => 63.37,
+            'gross_profit' => 0,
+            'gross_loss' => 0,
+            'net_pnl' => -63.37,
+            'status' => 'OPEN',
+        ]);
+        $peTrade->orders()->create([
+            'user_id' => $user->id,
+            'order_type' => 'BUY',
+            'quantity' => 650,
+            'price' => 134.55,
+            'order_date' => $today,
+            'total_charges' => 63.37,
+        ]);
+
+        // Old historical expired partial trade (must be excluded cleanly)
+        $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => '2022-12-20',
+            'expiry_date' => '2022-12-20',
+            'index_name' => 'NIFTY',
+            'trading_type' => 'Intraday',
+            'strategy_name' => 'Directional CE',
+            'option_type' => 'CE',
+            'strike_price' => 25750,
+            'entry_premium' => 100.00,
+            'avg_entry_price' => 100.00,
+            'quantity' => 50,
+            'open_quantity' => 25,
+            'lots' => 1,
+            'total_charges' => 40.00,
+            'net_pnl' => -40.00,
+            'status' => 'PARTIALLY_CLOSED',
+        ]);
+
+        $mockOptionChain = \Mockery::mock(\App\Services\OptionChainService::class);
+        $mockOptionChain->shouldReceive('getOptionChain')
+            ->once()
+            ->with('NIFTY', $tomorrow, false)
+            ->andReturn([
+                'success' => true,
+                'source' => 'NSE_REAL_LIVE',
+                'spot_price' => 25698.90,
+                'selected_expiry' => $tomorrow,
+                'chain' => [
+                    [
+                        'strike_price' => 25750,
+                        'call' => ['ltp' => 139.35, 'change' => 1.70, 'change_pct' => 1.24],
+                        'put' => ['ltp' => 136.10, 'change' => 1.55, 'change_pct' => 1.15],
+                    ],
+                ],
+            ]);
+        $this->app->instance(\App\Services\OptionChainService::class, $mockOptionChain);
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/trades/live-pnl');
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'source' => 'nse_live',
+                'summary' => [
+                    'open_count' => 2,
+                    'resolved_count' => 2,
+                    'total_unrealized_pnl' => 2112.50,
+                    'gross_profit_delta' => 2112.50,
+                    'gross_loss_delta' => 0.0,
+                    'net_pnl_delta' => 2112.50,
+                ],
+            ]);
+
+        $positions = $res->json('positions');
+        $this->assertEquals(139.35, $positions[(string) $ceTrade->id]['ltp']);
+        $this->assertEquals(1105.00, $positions[(string) $ceTrade->id]['live_gross_pnl']);
+        $this->assertEquals(1040.78, $positions[(string) $ceTrade->id]['live_net_pnl']);
+        $this->assertEquals(1.16, $positions[(string) $ceTrade->id]['net_pnl_pct']);
+
+        $this->assertEquals(136.10, $positions[(string) $peTrade->id]['ltp']);
+        $this->assertEquals(1007.50, $positions[(string) $peTrade->id]['live_gross_pnl']);
+        $this->assertEquals(944.13, $positions[(string) $peTrade->id]['live_net_pnl']);
+        $this->assertEquals(1.08, $positions[(string) $peTrade->id]['net_pnl_pct']);
+    }
+
+    public function test_live_pnl_prefers_zerodha_kite_when_authenticated(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+        $today = \Carbon\Carbon::today('Asia/Kolkata')->toDateString();
+
+        \App\Models\ZerodhaIntegration::create([
+            'user_id' => $user->id,
+            'api_key' => 'test_api_key',
+            'api_secret' => 'test_secret',
+            'access_token' => 'live_token_123',
+            'is_connected' => true,
+            'is_demo' => false,
+        ]);
+
+        $trade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => '2026-12-04',
+            'index_name' => 'NIFTY',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'CE',
+            'strike_price' => 25750,
+            'entry_premium' => 137.65,
+            'avg_entry_price' => 137.65,
+            'quantity' => 650,
+            'open_quantity' => 650,
+            'lots' => 10,
+            'total_charges' => 64.22,
+            'net_pnl' => -64.22,
+            'status' => 'OPEN',
+        ]);
+        $trade->orders()->create([
+            'user_id' => $user->id,
+            'order_type' => 'BUY',
+            'quantity' => 650,
+            'price' => 137.65,
+            'order_date' => $today,
+            'total_charges' => 64.22,
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'https://api.kite.trade/portfolio/positions' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'success',
+                'data' => [
+                    'net' => [
+                        [
+                            'tradingsymbol' => 'NIFTY26DEC25750CE',
+                            'exchange' => 'NFO',
+                            'quantity' => 650,
+                            'average_price' => 137.65,
+                            'last_price' => 142.00,
+                            'pnl' => 2827.50,
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/trades/live-pnl');
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'source' => 'zerodha_kite',
+                'summary' => [
+                    'open_count' => 1,
+                    'resolved_count' => 1,
+                    'total_unrealized_pnl' => 2827.50,
+                ],
+            ]);
+
+        $pos = $res->json('positions.' . $trade->id);
+        $this->assertEquals(142.00, $pos['ltp']);
+        $this->assertEquals(2827.50, $pos['live_gross_pnl']);
+        $this->assertEquals(2763.28, $pos['live_net_pnl']);
+        $this->assertEquals('NIFTY26DEC25750CE', $pos['tradingsymbol']);
+    }
+
+    public function test_live_pnl_rejects_simulated_black_scholes_fallback(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+        $today = \Carbon\Carbon::today('Asia/Kolkata')->toDateString();
+
+        $trade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $today,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'CE',
+            'strike_price' => 25750,
+            'entry_premium' => 137.65,
+            'avg_entry_price' => 137.65,
+            'quantity' => 650,
+            'open_quantity' => 650,
+            'lots' => 10,
+            'total_charges' => 64.22,
+            'net_pnl' => -64.22,
+            'status' => 'OPEN',
+        ]);
+
+        $mockOptionChain = \Mockery::mock(\App\Services\OptionChainService::class);
+        $mockOptionChain->shouldReceive('getOptionChain')
+            ->once()
+            ->andReturn([
+                'success' => true,
+                'source' => 'SIMULATED_BLACK_SCHOLES',
+                'spot_price' => 25700.00,
+                'selected_expiry' => $today,
+                'chain' => [
+                    [
+                        'strike_price' => 25750,
+                        'call' => ['ltp' => 296.80, 'change' => 0, 'change_pct' => 0],
+                        'put' => ['ltp' => 152.45, 'change' => 0, 'change_pct' => 0],
+                    ],
+                ],
+            ]);
+        $this->app->instance(\App\Services\OptionChainService::class, $mockOptionChain);
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/trades/live-pnl?force=1');
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'source' => null,
+                'summary' => [
+                    'open_count' => 1,
+                    'resolved_count' => 0,
+                    'total_unrealized_pnl' => 0.0,
+                ],
+            ]);
+    }
+
+    public function test_live_pnl_caches_kite_quote_403_and_parses_weekly_symbol_expiry(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+        $today = \Carbon\Carbon::today('Asia/Kolkata')->toDateString();
+
+        \App\Models\ZerodhaIntegration::create([
+            'user_id' => $user->id,
+            'api_key' => 'test_api_key',
+            'api_secret' => 'test_secret',
+            'access_token' => 'live_token_123',
+            'is_connected' => true,
+            'is_demo' => false,
+        ]);
+
+        $trade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => '2026-12-04',
+            'index_name' => 'NIFTY',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'CE',
+            'strike_price' => 25750,
+            'entry_premium' => 137.65,
+            'avg_entry_price' => 137.65,
+            'quantity' => 650,
+            'open_quantity' => 650,
+            'lots' => 10,
+            'total_charges' => 64.22,
+            'net_pnl' => -64.22,
+            'status' => 'OPEN',
+        ]);
+        $trade->orders()->create([
+            'user_id' => $user->id,
+            'order_type' => 'BUY',
+            'quantity' => 650,
+            'price' => 137.65,
+            'order_date' => $today,
+            'total_charges' => 64.22,
+        ]);
+
+        // Pre-seed cached instrument key so /quote/ltp would be attempted first
+        \Illuminate\Support\Facades\Cache::put("live_pnl_kite_sym_{$user->id}_{$trade->id}", 'NFO:NIFTY26D0825750CE', 600);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'https://api.kite.trade/quote/ltp*' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'error',
+                'message' => 'Insufficient permission for that call.',
+                'error_type' => 'PermissionException',
+            ], 403),
+            'https://api.kite.trade/portfolio/positions' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'success',
+                'data' => [
+                    'net' => [
+                        [
+                            'tradingsymbol' => 'NIFTY26D0825750CE',
+                            'exchange' => 'NFO',
+                            'quantity' => 650,
+                            'average_price' => 137.65,
+                            'last_price' => 147.30,
+                            'pnl' => 6272.50,
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/trades/live-pnl?force=1');
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'source' => 'zerodha_kite',
+                'summary' => [
+                    'open_count' => 1,
+                    'resolved_count' => 1,
+                    'total_unrealized_pnl' => 6272.50,
+                ],
+            ]);
+
+        $pos = $res->json('positions.' . $trade->id);
+        $this->assertEquals(147.30, $pos['ltp']);
+        $this->assertEquals('2026-12-08', $pos['expiry_used']);
+        $this->assertTrue((bool) \Illuminate\Support\Facades\Cache::get("live_pnl_kite_quote_forbidden_{$user->id}"));
+    }
 }

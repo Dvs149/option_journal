@@ -20,12 +20,15 @@ class TradeController extends Controller
 {
     public function __construct(
         protected TradingCalculationService $calcService,
-        protected \App\Services\OrderScreenshotParserService $screenshotParserService
+        protected \App\Services\OrderScreenshotParserService $screenshotParserService,
+        protected \App\Services\LivePnlService $livePnlService
     ) {}
 
-    public function index(Request $request): JsonResponse
+    /**
+     * Build filtered Trade query shared across index and live-pnl endpoints.
+     */
+    protected function buildFilteredTradesQuery(Request $request, \App\Models\User $user)
     {
-        $user = $request->user();
         $account = $user->defaultAccount;
 
         $query = Trade::where('user_id', $user->id)
@@ -88,6 +91,39 @@ class TradeController extends Controller
                   ->orWhere('strike_price', 'like', $search);
             });
         }
+
+        return $query;
+    }
+
+    /**
+     * Fetch live LTP and real-time MTM / Net P&L for active open or partially closed trades.
+     */
+    public function livePnl(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $query = $this->buildFilteredTradesQuery($request, $user);
+
+        if ($request->filled('trade_ids')) {
+            $ids = is_array($request->trade_ids)
+                ? $request->trade_ids
+                : array_filter(explode(',', (string) $request->trade_ids));
+            if (!empty($ids)) {
+                $query->whereIn('id', array_map('intval', $ids));
+            }
+        }
+
+        $openTrades = $query->whereIn('status', ['OPEN', 'PARTIALLY_CLOSED'])->get();
+        $forceRefresh = $request->boolean('force', false);
+
+        return response()->json(
+            $this->livePnlService->getLivePnlForTrades($user, $openTrades, $forceRefresh)
+        );
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $query = $this->buildFilteredTradesQuery($request, $user);
 
         // Sorting: default to latest trade date first (newest trade_date first, secondary sort by id desc)
         $sortBy = $request->input('sort_by', 'trade_date');

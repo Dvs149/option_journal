@@ -34,6 +34,7 @@ import {
 import api from '../api/client';
 import { useFilter } from '../context/FilterContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLivePnl } from '../hooks/useLivePnl';
 import { MainStatsCard, CompactMetricCard } from '../components/common/StatsCard';
 import { formatINR, formatCompactINR, formatDate, getDayOfWeek } from '../utils/formatters';
 import { getHolidayMapForMonth } from '../utils/holidays';
@@ -104,6 +105,19 @@ export default function Dashboard() {
   const [hoveredCePeSlice, setHoveredCePeSlice] = useState(null);
   const [calendarMonth, setCalendarMonth] = useState({ year: today.getFullYear(), month: today.getMonth() + 1 });
   const [calendarData, setCalendarData] = useState(null);
+
+  // Real-time LTP & MTM for active open positions in current filter
+  const liveParams = useMemo(() => ({
+    filter,
+    from_date: filter === 'custom' ? customFrom : undefined,
+    to_date: filter === 'custom' ? customTo : undefined,
+  }), [filter, customFrom, customTo]);
+
+  const { livePositions, liveSummary } = useLivePnl({
+    enabled: true,
+    params: liveParams,
+    autoRefreshMs: 5000,
+  });
 
   // Indian Stock Market (NSE & BSE) Holidays Map for current calendar month
   const holidayMap = useMemo(() => {
@@ -194,37 +208,39 @@ export default function Dashboard() {
   const recentTrades = data?.recent_trades || [];
   const risk = data?.risk_management || {};
 
+  // Fold live unrealized MTM into top KPIs when open positions exist
+  const hasLiveMtm = (liveSummary?.resolved_count || 0) > 0;
+  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const monthPrefix = todayISO.slice(0, 7);
+  const livePosList = Object.values(livePositions || {});
+  const todayLiveDelta = livePosList
+    .filter((p) => p.trade_date === todayISO)
+    .reduce((sum, p) => sum + (parseFloat(p.unrealized_pnl) || 0), 0);
+  const monthLiveDelta = livePosList
+    .filter((p) => String(p.trade_date || '').startsWith(monthPrefix))
+    .reduce((sum, p) => sum + (parseFloat(p.unrealized_pnl) || 0), 0);
+
+  const liveNetProfit = (stats.total_net_profit || 0) + (hasLiveMtm ? (liveSummary.net_pnl_delta || 0) : 0);
+  const liveGrossProfit = Math.max(0, (stats.total_gross_profit || 0) + (hasLiveMtm ? (liveSummary.gross_profit_delta || 0) : 0));
+  const liveGrossLoss = Math.max(0, (stats.total_gross_loss || 0) + (hasLiveMtm ? (liveSummary.gross_loss_delta || 0) : 0));
+  const liveTodayPnl = (stats.today_pnl || 0) + todayLiveDelta;
+  const liveMonthPnl = (stats.this_month_pnl || 0) + monthLiveDelta;
+  const liveCurrentCapital = (stats.current_capital || 0) + (hasLiveMtm ? (liveSummary.net_pnl_delta || 0) : 0);
+
   // Dynamically calculate percentage badges relative to capital
   const hasTrades = (stats.total_trades || 0) > 0
     || (stats.total_trading_days || 0) > 0
-    || (stats.total_gross_profit || 0) > 0
-    || (stats.total_gross_loss || 0) > 0
-    || (stats.total_net_profit || 0) !== 0;
+    || liveGrossProfit > 0
+    || liveGrossLoss > 0
+    || liveNetProfit !== 0;
   const investedCap = stats.invested_capital || stats.initial_capital || 500000;
 
-  const netProfitPct = stats.period_roi !== undefined && stats.period_roi !== null
-    ? `${stats.period_roi >= 0 ? '+' : ''}${Number(stats.period_roi).toFixed(2)}%`
-    : `${((stats.total_net_profit || 0) / investedCap * 100) >= 0 ? '+' : ''}${(((stats.total_net_profit || 0) / investedCap) * 100).toFixed(2)}%`;
-
-  const grossProfitPct = stats.gross_profit_pct !== undefined && stats.gross_profit_pct !== null
-    ? `+${Number(stats.gross_profit_pct).toFixed(2)}%`
-    : `+${(((stats.total_gross_profit || 0) / investedCap) * 100).toFixed(2)}%`;
-
-  const grossLossPct = stats.gross_loss_pct !== undefined && stats.gross_loss_pct !== null
-    ? `-${Number(stats.gross_loss_pct).toFixed(2)}%`
-    : `-${(((stats.total_gross_loss || 0) / investedCap) * 100).toFixed(2)}%`;
-
-  const todayPnlPct = stats.today_pnl_pct !== undefined && stats.today_pnl_pct !== null
-    ? `${stats.today_pnl_pct >= 0 ? '+' : ''}${Number(stats.today_pnl_pct).toFixed(2)}%`
-    : `${((stats.today_pnl || 0) / investedCap * 100) >= 0 ? '+' : ''}${(((stats.today_pnl || 0) / investedCap) * 100).toFixed(2)}%`;
-
-  const monthPnlPct = stats.this_month_pnl_pct !== undefined && stats.this_month_pnl_pct !== null
-    ? `${stats.this_month_pnl_pct >= 0 ? '+' : ''}${Number(stats.this_month_pnl_pct).toFixed(2)}%`
-    : `${((stats.this_month_pnl || 0) / investedCap * 100) >= 0 ? '+' : ''}${(((stats.this_month_pnl || 0) / investedCap) * 100).toFixed(2)}%`;
-
-  const currentCapitalPct = stats.overall_roi !== undefined && stats.overall_roi !== null
-    ? `${stats.overall_roi >= 0 ? '+' : ''}${Number(stats.overall_roi).toFixed(2)}%`
-    : `${((((stats.current_capital || investedCap) - investedCap) / investedCap) * 100) >= 0 ? '+' : ''}${((((stats.current_capital || investedCap) - investedCap) / investedCap) * 100).toFixed(2)}%`;
+  const netProfitPct = `${(liveNetProfit / investedCap * 100) >= 0 ? '+' : ''}${((liveNetProfit / investedCap) * 100).toFixed(2)}%`;
+  const grossProfitPct = `+${((liveGrossProfit / investedCap) * 100).toFixed(2)}%`;
+  const grossLossPct = `-${((liveGrossLoss / investedCap) * 100).toFixed(2)}%`;
+  const todayPnlPct = `${(liveTodayPnl / investedCap * 100) >= 0 ? '+' : ''}${((liveTodayPnl / investedCap) * 100).toFixed(2)}%`;
+  const monthPnlPct = `${(liveMonthPnl / investedCap * 100) >= 0 ? '+' : ''}${((liveMonthPnl / investedCap) * 100).toFixed(2)}%`;
+  const currentCapitalPct = `${(((liveCurrentCapital || investedCap) - investedCap) / investedCap * 100) >= 0 ? '+' : ''}${((((liveCurrentCapital || investedCap) - investedCap) / investedCap) * 100).toFixed(2)}%`;
 
   // Custom colors for Donut charts
   const indexColors = ['#3b82f6', '#06b6d4', '#8b5cf6', '#f97316', '#ec4899', '#10b981'];
@@ -300,16 +316,16 @@ export default function Dashboard() {
       {/* 1. Main Statistics Row (6 Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 2xl:gap-3.5">
         <MainStatsCard
-          title={stats.total_net_profit < 0 ? `${periodTitlePrefix} Net Loss` : `${periodTitlePrefix} Net Profit`}
-          value={formatINR(stats.total_net_profit)}
+          title={liveNetProfit < 0 ? `${periodTitlePrefix} Net Loss` : `${periodTitlePrefix} Net Profit`}
+          value={formatINR(liveNetProfit)}
           change={hasTrades ? netProfitPct : null}
-          isPositiveChange={stats.total_net_profit >= 0}
-          icon={stats.total_net_profit >= 0 ? TrendingUp : TrendingDown}
-          variant={stats.total_net_profit >= 0 ? 'green' : (isKite ? 'orange' : 'red')}
+          isPositiveChange={liveNetProfit >= 0}
+          icon={liveNetProfit >= 0 ? TrendingUp : TrendingDown}
+          variant={liveNetProfit >= 0 ? 'green' : (isKite ? 'orange' : 'red')}
         />
         <MainStatsCard
           title={`${periodTitlePrefix} Gross Profit`}
-          value={formatINR(stats.total_gross_profit)}
+          value={formatINR(liveGrossProfit)}
           change={hasTrades ? grossProfitPct : null}
           isPositiveChange={true}
           icon={ArrowUpRight}
@@ -317,7 +333,7 @@ export default function Dashboard() {
         />
         <MainStatsCard
           title={`${periodTitlePrefix} Gross Loss`}
-          value={formatINR(stats.total_gross_loss)}
+          value={formatINR(liveGrossLoss)}
           change={hasTrades ? grossLossPct : null}
           isPositiveChange={false}
           icon={TrendingDown}
@@ -325,27 +341,27 @@ export default function Dashboard() {
         />
         <MainStatsCard
           title="Today's P&L"
-          value={formatINR(stats.today_pnl)}
+          value={formatINR(liveTodayPnl)}
           change={hasTrades ? todayPnlPct : null}
-          isPositiveChange={stats.today_pnl >= 0}
-          icon={stats.today_pnl >= 0 ? TrendingUp : TrendingDown}
-          variant={stats.today_pnl >= 0 ? 'green' : (isKite ? 'orange' : 'red')}
+          isPositiveChange={liveTodayPnl >= 0}
+          icon={liveTodayPnl >= 0 ? TrendingUp : TrendingDown}
+          variant={liveTodayPnl >= 0 ? 'green' : (isKite ? 'orange' : 'red')}
         />
         <MainStatsCard
           title="This Month's P&L"
-          value={formatINR(stats.this_month_pnl)}
+          value={formatINR(liveMonthPnl)}
           change={hasTrades ? monthPnlPct : null}
-          isPositiveChange={stats.this_month_pnl >= 0}
-          icon={stats.this_month_pnl >= 0 ? LineChartIcon : TrendingDown}
-          variant={stats.this_month_pnl >= 0 ? 'blue' : (isKite ? 'orange' : 'red')}
+          isPositiveChange={liveMonthPnl >= 0}
+          icon={liveMonthPnl >= 0 ? LineChartIcon : TrendingDown}
+          variant={liveMonthPnl >= 0 ? 'blue' : (isKite ? 'orange' : 'red')}
         />
         <MainStatsCard
           title="Current Capital"
-          value={formatINR(stats.current_capital)}
+          value={formatINR(liveCurrentCapital)}
           change={hasTrades ? currentCapitalPct : null}
-          isPositiveChange={stats.overall_roi >= 0}
+          isPositiveChange={liveCurrentCapital >= investedCap}
           icon={Shield}
-          variant={stats.overall_roi >= 0 ? 'teal' : (isKite ? 'orange' : 'red')}
+          variant={liveCurrentCapital >= investedCap ? 'teal' : (isKite ? 'orange' : 'red')}
         />
       </div>
 
@@ -1211,7 +1227,10 @@ export default function Dashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1e293b]/60 light:divide-slate-100 font-mono-numbers">
-                  {recentTrades.map((t) => (
+                  {recentTrades.map((t) => {
+                    const lq = livePositions[t.id] || livePositions[String(t.id)] || null;
+                    const netVal = lq ? parseFloat(lq.live_net_pnl) : (parseFloat(t.net_pnl) || 0);
+                    return (
                     <tr key={t.id} className="hover:bg-[#162033]/40 light:hover:bg-slate-50">
                       <td className="py-2 text-slate-300 light:text-slate-600 font-sans text-[11px]" title={getDayOfWeek(t.trade_date || t.display_date)}>
                         <span className="cursor-help hover:text-blue-400 transition-colors">{formatDate(t.trade_date || t.display_date)}</span>
@@ -1238,11 +1257,15 @@ export default function Dashboard() {
                       <td className="py-2 text-center text-slate-400">
                         {t.lots || 1}
                       </td>
-                      <td className={`py-2 text-right font-bold ${t.net_pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {t.net_pnl >= 0 ? '+' : ''}{formatINR(t.net_pnl)}
+                      <td className={`py-2 text-right font-bold ${netVal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        <span>{netVal >= 0 ? '+' : ''}{formatINR(netVal)}</span>
+                        {lq && (
+                          <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title={`Live LTP: ₹${lq.ltp}`} />
+                        )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

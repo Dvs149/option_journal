@@ -49,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
     // Trades Management
+    Route::get('/trades/live-pnl', [TradeController::class, 'livePnl']);
     Route::get('/trades/all-ids', [TradeController::class, 'allIds']);
     Route::post('/trades/bulk-delete', [TradeController::class, 'bulkDestroy']);
     Route::post('/trades/bulk-import', [TradeController::class, 'bulkImport']);

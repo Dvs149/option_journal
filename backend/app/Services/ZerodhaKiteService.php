@@ -321,8 +321,11 @@ class ZerodhaKiteService
 
             if (!$marginsRes->successful()) {
                 $err = $marginsRes->json('message') ?? 'Session requires daily Kite login';
-                // Token invalid or expired - clear it so user is prompted to re-login
-                $integration->update(['access_token' => null]);
+                $errorType = (string) ($marginsRes->json('error_type') ?? '');
+                // Clear token only on explicit auth/token rejection from Kite, not transient 5xx/rate-limit errors
+                if (in_array($marginsRes->status(), [401, 403], true) || $errorType === 'TokenException') {
+                    $integration->update(['access_token' => null]);
+                }
 
                 return [
                     'status' => 'needs_auth',
@@ -410,14 +413,13 @@ class ZerodhaKiteService
             ];
         } catch (Exception $e) {
             Log::info('Kite API live fetch exception: ' . $e->getMessage());
-            $integration->update(['access_token' => null]);
 
             return [
                 'status' => 'needs_auth',
                 'is_demo' => false,
                 'is_authenticated' => false,
                 'login_url' => !empty($kiteApiKey) ? "https://kite.zerodha.com/connect/login?v=3&api_key={$kiteApiKey}" : null,
-                'message' => "Zerodha session authentication required: {$e->getMessage()}",
+                'message' => "Zerodha session temporarily unreachable: {$e->getMessage()}",
                 'profile' => $this->formatIntegrationResponse($integration),
                 'margins' => [],
                 'orders' => [],

@@ -90,7 +90,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/RiskViewModel.swift",
       "source_location": "L5",
       "id": "viewmodels_riskviewmodel_dailyriskrow",
-      "community": 76,
+      "community": 146,
       "norm_label": "dailyriskrow"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "",
       "source_location": "",
       "id": "identifiable",
-      "community": 76,
+      "community": 146,
       "norm_label": "identifiable"
     },
     {
@@ -162,7 +162,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/StrategyAnalysisViewModel.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_viewmodels_strategyanalysisviewmodel_swift",
-      "community": 101,
+      "community": 29,
       "norm_label": "strategyanalysisviewmodel.swift"
     },
     {
@@ -171,7 +171,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/StrategyAnalysisViewModel.swift",
       "source_location": "L5",
       "id": "viewmodels_strategyanalysisviewmodel_strategyscatterpoint",
-      "community": 101,
+      "community": 29,
       "norm_label": "strategyscatterpoint"
     },
     {
@@ -234,7 +234,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/EquityCurveViewModel.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_viewmodels_equitycurveviewmodel_swift",
-      "community": 76,
+      "community": 146,
       "norm_label": "equitycurveviewmodel.swift"
     },
     {
@@ -243,7 +243,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/EquityCurveViewModel.swift",
       "source_location": "L5",
       "id": "viewmodels_equitycurveviewmodel_dailyequityrow",
-      "community": 76,
+      "community": 146,
       "norm_label": "dailyequityrow"
     },
     {
@@ -252,7 +252,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/EquityCurveViewModel.swift",
       "source_location": "L14",
       "id": "viewmodels_equitycurveviewmodel_capitaltransactionitem",
-      "community": 76,
+      "community": 146,
       "norm_label": "capitaltransactionitem"
     },
     {
@@ -261,7 +261,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/EquityCurveViewModel.swift",
       "source_location": "L22",
       "id": "viewmodels_equitycurveviewmodel_yearlyperformancerow",
-      "community": 76,
+      "community": 146,
       "norm_label": "yearlyperformancerow"
     },
     {
@@ -315,7 +315,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_viewmodels_tradesviewmodel_swift",
-      "community": 251,
+      "community": 106,
       "norm_label": "tradesviewmodel.swift"
     },
     {
@@ -324,7 +324,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L4",
       "id": "viewmodels_tradesviewmodel_tradesviewmodel",
-      "community": 251,
+      "community": 106,
       "norm_label": "tradesviewmodel"
     },
     {
@@ -333,7 +333,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L45",
       "id": "viewmodels_tradesviewmodel_tradesviewmodel_init",
-      "community": 251,
+      "community": 106,
       "norm_label": ".init()"
     },
     {
@@ -342,7 +342,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L55",
       "id": "viewmodels_tradesviewmodel_tradesviewmodel_loadtrades",
-      "community": 251,
+      "community": 106,
       "norm_label": ".loadtrades()"
     },
     {
@@ -351,7 +351,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L88",
       "id": "viewmodels_tradesviewmodel_tradesviewmodel_deletetrade",
-      "community": 251,
+      "community": 106,
       "norm_label": ".deletetrade()"
     },
     {
@@ -360,7 +360,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L101",
       "id": "viewmodels_tradesviewmodel_tradesviewmodel_sampletrades",
-      "community": 251,
+      "community": 106,
       "norm_label": ".sampletrades()"
     },
     {
@@ -576,7 +576,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CalendarViewModel.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_viewmodels_calendarviewmodel_swift",
-      "community": 76,
+      "community": 146,
       "norm_label": "calendarviewmodel.swift"
     },
     {
@@ -585,7 +585,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CalendarViewModel.swift",
       "source_location": "L5",
       "id": "viewmodels_calendarviewmodel_calendargridcell",
-      "community": 76,
+      "community": 146,
       "norm_label": "calendargridcell"
     },
     {
@@ -594,7 +594,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CalendarViewModel.swift",
       "source_location": "L14",
       "id": "viewmodels_calendarviewmodel_calendartraderow",
-      "community": 76,
+      "community": 146,
       "norm_label": "calendartraderow"
     },
     {
@@ -675,7 +675,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/AnalyticsReportsViewModel.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_viewmodels_analyticsreportsviewmodel_swift",
-      "community": 76,
+      "community": 146,
       "norm_label": "analyticsreportsviewmodel.swift"
     },
     {
@@ -684,7 +684,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/AnalyticsReportsViewModel.swift",
       "source_location": "L5",
       "id": "viewmodels_analyticsreportsviewmodel_monthlysummaryrow",
-      "community": 76,
+      "community": 146,
       "norm_label": "monthlysummaryrow"
     },
     {
@@ -693,7 +693,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/AnalyticsReportsViewModel.swift",
       "source_location": "L15",
       "id": "viewmodels_analyticsreportsviewmodel_dailybaritem",
-      "community": 76,
+      "community": 146,
       "norm_label": "dailybaritem"
     },
     {
@@ -819,7 +819,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CapitalManagementViewModel.swift",
       "source_location": "L24",
       "id": "viewmodels_capitalmanagementviewmodel_capitalmanagementviewmodel",
-      "community": 143,
+      "community": 119,
       "norm_label": "capitalmanagementviewmodel"
     },
     {
@@ -837,7 +837,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CapitalManagementViewModel.swift",
       "source_location": "L69",
       "id": "viewmodels_capitalmanagementviewmodel_capitalmanagementviewmodel_loaddata",
-      "community": 143,
+      "community": 119,
       "norm_label": ".loaddata()"
     },
     {
@@ -1233,7 +1233,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Network/NetworkError.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_core_network_networkerror_swift",
-      "community": 88,
+      "community": 30,
       "norm_label": "networkerror.swift"
     },
     {
@@ -1332,7 +1332,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Network/NetworkError.swift",
       "source_location": "L39",
       "id": "network_networkerror_validationerrorresponse",
-      "community": 88,
+      "community": 30,
       "norm_label": "validationerrorresponse"
     },
     {
@@ -1350,7 +1350,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Network/NetworkError.swift",
       "source_location": "L44",
       "id": "network_networkerror_genericerrorresponse",
-      "community": 88,
+      "community": 30,
       "norm_label": "genericerrorresponse"
     },
     {
@@ -1575,7 +1575,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_core_components_kitestatusbadge_swift",
-      "community": 129,
+      "community": 38,
       "norm_label": "kitestatusbadge.swift"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L3",
       "id": "components_kitestatusbadge_badgevariant",
-      "community": 129,
+      "community": 38,
       "norm_label": "badgevariant"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L4",
       "id": "components_kitestatusbadge_badgevariant_win",
-      "community": 129,
+      "community": 38,
       "norm_label": "win"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L5",
       "id": "components_kitestatusbadge_badgevariant_loss",
-      "community": 129,
+      "community": 38,
       "norm_label": "loss"
     },
     {
@@ -1611,7 +1611,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L6",
       "id": "components_kitestatusbadge_badgevariant_calloption",
-      "community": 129,
+      "community": 38,
       "norm_label": "calloption"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L7",
       "id": "components_kitestatusbadge_badgevariant_putoption",
-      "community": 129,
+      "community": 38,
       "norm_label": "putoption"
     },
     {
@@ -1629,7 +1629,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L8",
       "id": "components_kitestatusbadge_badgevariant_buy",
-      "community": 129,
+      "community": 38,
       "norm_label": "buy"
     },
     {
@@ -1638,7 +1638,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L9",
       "id": "components_kitestatusbadge_badgevariant_sell",
-      "community": 129,
+      "community": 38,
       "norm_label": "sell"
     },
     {
@@ -1647,7 +1647,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L10",
       "id": "components_kitestatusbadge_badgevariant_neutral",
-      "community": 129,
+      "community": 38,
       "norm_label": "neutral"
     },
     {
@@ -1656,7 +1656,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L11",
       "id": "components_kitestatusbadge_badgevariant_custom",
-      "community": 129,
+      "community": 38,
       "norm_label": "custom"
     },
     {
@@ -1665,7 +1665,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L14",
       "id": "components_kitestatusbadge_kitestatusbadge",
-      "community": 129,
+      "community": 38,
       "norm_label": "kitestatusbadge"
     },
     {
@@ -1674,7 +1674,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Components/KiteStatusBadge.swift",
       "source_location": "L18",
       "id": "components_kitestatusbadge_kitestatusbadge_init",
-      "community": 129,
+      "community": 38,
       "norm_label": ".init()"
     },
     {
@@ -1791,7 +1791,7 @@
       "source_file": "",
       "source_location": "",
       "id": "viewmodifier",
-      "community": 162,
+      "community": 215,
       "norm_label": "viewmodifier"
     },
     {
@@ -1809,7 +1809,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Theme/ViewModifiers.swift",
       "source_location": "L81",
       "id": "theme_viewmodifiers_kitetogglestyle",
-      "community": 216,
+      "community": 32,
       "norm_label": "kitetogglestyle"
     },
     {
@@ -1818,7 +1818,7 @@
       "source_file": "",
       "source_location": "",
       "id": "togglestyle",
-      "community": 216,
+      "community": 32,
       "norm_label": "togglestyle"
     },
     {
@@ -1827,7 +1827,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Theme/ViewModifiers.swift",
       "source_location": "L82",
       "id": "theme_viewmodifiers_kitetogglestyle_init",
-      "community": 216,
+      "community": 32,
       "norm_label": ".init()"
     },
     {
@@ -1836,7 +1836,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Theme/ViewModifiers.swift",
       "source_location": "L84",
       "id": "theme_viewmodifiers_kitetogglestyle_makebody",
-      "community": 216,
+      "community": 32,
       "norm_label": ".makebody()"
     },
     {
@@ -1890,7 +1890,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Core/Theme/ViewModifiers.swift",
       "source_location": "L127",
       "id": "theme_viewmodifiers_view_kitetoggle",
-      "community": 216,
+      "community": 32,
       "norm_label": ".kitetoggle()"
     },
     {
@@ -2358,7 +2358,7 @@
       "source_file": "",
       "source_location": "",
       "id": "hashable",
-      "community": 93,
+      "community": 146,
       "norm_label": "hashable"
     },
     {
@@ -2367,7 +2367,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Analytics.swift",
       "source_location": "L41",
       "id": "models_analytics_monthlypnlpoint",
-      "community": 30,
+      "community": 146,
       "norm_label": "monthlypnlpoint"
     },
     {
@@ -2448,7 +2448,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Analytics.swift",
       "source_location": "L163",
       "id": "models_analytics_calendardayitem",
-      "community": 30,
+      "community": 146,
       "norm_label": "calendardayitem"
     },
     {
@@ -2457,7 +2457,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Analytics.swift",
       "source_location": "L180",
       "id": "models_analytics_calendardayitem_init",
-      "community": 92,
+      "community": 146,
       "norm_label": ".init()"
     },
     {
@@ -2565,7 +2565,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Analytics.swift",
       "source_location": "L343",
       "id": "models_analytics_recenttradeitem",
-      "community": 30,
+      "community": 146,
       "norm_label": "recenttradeitem"
     },
     {
@@ -2655,7 +2655,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Trade.swift",
       "source_location": "L48",
       "id": "models_trade_trade_init",
-      "community": 92,
+      "community": 146,
       "norm_label": ".init()"
     },
     {
@@ -2664,7 +2664,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Trade.swift",
       "source_location": "L122",
       "id": "models_trade_tradejournal",
-      "community": 30,
+      "community": 146,
       "norm_label": "tradejournal"
     },
     {
@@ -2781,7 +2781,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/DropdownOption.swift",
       "source_location": "L3",
       "id": "models_dropdownoption_dropdownoptionsresponse",
-      "community": 109,
+      "community": 30,
       "norm_label": "dropdownoptionsresponse"
     },
     {
@@ -2790,7 +2790,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/DropdownOption.swift",
       "source_location": "L10",
       "id": "models_dropdownoption_dropdownoptionitem",
-      "community": 109,
+      "community": 146,
       "norm_label": "dropdownoptionitem"
     },
     {
@@ -2799,7 +2799,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/DropdownOption.swift",
       "source_location": "L20",
       "id": "models_dropdownoption_dropdownoptionitem_init",
-      "community": 109,
+      "community": 146,
       "norm_label": ".init()"
     },
     {
@@ -2835,7 +2835,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/PineScript.swift",
       "source_location": "L4",
       "id": "models_pinescript_pinescriptresponse",
-      "community": 108,
+      "community": 30,
       "norm_label": "pinescriptresponse"
     },
     {
@@ -2844,7 +2844,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/PineScript.swift",
       "source_location": "L9",
       "id": "models_pinescript_pinescriptstats",
-      "community": 108,
+      "community": 30,
       "norm_label": "pinescriptstats"
     },
     {
@@ -2889,7 +2889,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_models_user_swift",
-      "community": 92,
+      "community": 30,
       "norm_label": "user.swift"
     },
     {
@@ -2898,7 +2898,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L4",
       "id": "models_user_flexibledouble",
-      "community": 92,
+      "community": 146,
       "norm_label": "flexibledouble"
     },
     {
@@ -2907,7 +2907,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L8",
       "id": "models_user_flexibledouble_init",
-      "community": 92,
+      "community": 146,
       "norm_label": ".init()"
     },
     {
@@ -2916,7 +2916,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L27",
       "id": "models_user_flexibledouble_encode",
-      "community": 92,
+      "community": 146,
       "norm_label": ".encode()"
     },
     {
@@ -2943,7 +2943,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L55",
       "id": "models_user_tradingaccount",
-      "community": 92,
+      "community": 146,
       "norm_label": "tradingaccount"
     },
     {
@@ -2952,7 +2952,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L67",
       "id": "models_user_tradingaccount_init",
-      "community": 92,
+      "community": 146,
       "norm_label": ".init()"
     },
     {
@@ -2970,7 +2970,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L88",
       "id": "models_user_userprofileresponse",
-      "community": 92,
+      "community": 30,
       "norm_label": "userprofileresponse"
     },
     {
@@ -2979,7 +2979,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L92",
       "id": "models_user_genericmessageresponse",
-      "community": 92,
+      "community": 30,
       "norm_label": "genericmessageresponse"
     },
     {
@@ -2988,7 +2988,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L96",
       "id": "models_user_loginrequest",
-      "community": 92,
+      "community": 30,
       "norm_label": "loginrequest"
     },
     {
@@ -2997,7 +2997,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/User.swift",
       "source_location": "L100",
       "id": "models_user_loginrequest_init",
-      "community": 92,
+      "community": 30,
       "norm_label": ".init()"
     },
     {
@@ -3006,7 +3006,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Journal.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_models_journal_swift",
-      "community": 93,
+      "community": 146,
       "norm_label": "journal.swift"
     },
     {
@@ -3033,7 +3033,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Journal.swift",
       "source_location": "L26",
       "id": "models_journal_journaltradeitem",
-      "community": 93,
+      "community": 146,
       "norm_label": "journaltradeitem"
     },
     {
@@ -3042,7 +3042,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Journal.swift",
       "source_location": "L52",
       "id": "models_journal_tradescreenshot",
-      "community": 93,
+      "community": 146,
       "norm_label": "tradescreenshot"
     },
     {
@@ -3069,7 +3069,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Capital.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_models_capital_swift",
-      "community": 93,
+      "community": 146,
       "norm_label": "capital.swift"
     },
     {
@@ -3078,7 +3078,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Capital.swift",
       "source_location": "L4",
       "id": "models_capital_capitalresponse",
-      "community": 93,
+      "community": 30,
       "norm_label": "capitalresponse"
     },
     {
@@ -3087,7 +3087,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Capital.swift",
       "source_location": "L27",
       "id": "models_capital_capitalgrowthpoint",
-      "community": 93,
+      "community": 146,
       "norm_label": "capitalgrowthpoint"
     },
     {
@@ -3096,7 +3096,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Capital.swift",
       "source_location": "L36",
       "id": "models_capital_capitaltransaction",
-      "community": 93,
+      "community": 146,
       "norm_label": "capitaltransaction"
     },
     {
@@ -3105,7 +3105,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Capital.swift",
       "source_location": "L49",
       "id": "models_capital_createtransactionrequest",
-      "community": 93,
+      "community": 30,
       "norm_label": "createtransactionrequest"
     },
     {
@@ -3114,7 +3114,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Models/Capital.swift",
       "source_location": "L55",
       "id": "models_capital_createtransactionrequest_init",
-      "community": 93,
+      "community": 30,
       "norm_label": ".init()"
     },
     {
@@ -3303,7 +3303,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_views_tools_pinescriptmanagerview_swift",
-      "community": 38,
+      "community": 69,
       "norm_label": "pinescriptmanagerview.swift"
     },
     {
@@ -3312,7 +3312,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L3",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview",
-      "community": 38,
+      "community": 72,
       "norm_label": "pinescriptmanagerview"
     },
     {
@@ -3321,7 +3321,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L8",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_init",
-      "community": 38,
+      "community": 72,
       "norm_label": ".init()"
     },
     {
@@ -3330,7 +3330,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L137",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_statcard",
-      "community": 38,
+      "community": 72,
       "norm_label": ".statcard()"
     },
     {
@@ -3339,7 +3339,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L218",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_dropdownlabel",
-      "community": 38,
+      "community": 72,
       "norm_label": ".dropdownlabel()"
     },
     {
@@ -3348,7 +3348,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L316",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_scriptinspectorcard",
-      "community": 38,
+      "community": 72,
       "norm_label": ".scriptinspectorcard()"
     },
     {
@@ -3357,7 +3357,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L439",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_tabpill",
-      "community": 38,
+      "community": 72,
       "norm_label": ".tabpill()"
     },
     {
@@ -3366,7 +3366,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L454",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_codecolorfor",
-      "community": 38,
+      "community": 72,
       "norm_label": ".codecolorfor()"
     },
     {
@@ -3474,7 +3474,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Capital/CapitalManagementView.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_views_capital_capitalmanagementview_swift",
-      "community": 69,
+      "community": 140,
       "norm_label": "capitalmanagementview.swift"
     },
     {
@@ -3627,7 +3627,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Trades/BulkImportView.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_views_trades_bulkimportview_swift",
-      "community": 254,
+      "community": 106,
       "norm_label": "bulkimportview.swift"
     },
     {
@@ -3636,7 +3636,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Trades/BulkImportView.swift",
       "source_location": "L4",
       "id": "trades_bulkimportview_bulkimportview",
-      "community": 254,
+      "community": 106,
       "norm_label": "bulkimportview"
     },
     {
@@ -3645,7 +3645,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Trades/BulkImportView.swift",
       "source_location": "L17",
       "id": "trades_bulkimportview_bulkimportview_init",
-      "community": 254,
+      "community": 106,
       "norm_label": ".init()"
     },
     {
@@ -3654,7 +3654,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Trades/BulkImportView.swift",
       "source_location": "L159",
       "id": "trades_bulkimportview_bulkimportview_handledrop",
-      "community": 254,
+      "community": 106,
       "norm_label": ".handledrop()"
     },
     {
@@ -3663,7 +3663,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Trades/BulkImportView.swift",
       "source_location": "L172",
       "id": "trades_bulkimportview_bulkimportview_parsecsv",
-      "community": 254,
+      "community": 106,
       "norm_label": ".parsecsv()"
     },
     {
@@ -3672,7 +3672,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Trades/BulkImportView.swift",
       "source_location": "L221",
       "id": "trades_bulkimportview_bulkimportview_performbulkimport",
-      "community": 254,
+      "community": 106,
       "norm_label": ".performbulkimport()"
     },
     {
@@ -4059,7 +4059,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Shell/SidebarView.swift",
       "source_location": "L3",
       "id": "shell_sidebarview_sidebaritem",
-      "community": 93,
+      "community": 146,
       "norm_label": "sidebaritem"
     },
     {
@@ -4068,7 +4068,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Shell/SidebarView.swift",
       "source_location": "L8",
       "id": "shell_sidebarview_sidebaritem_init",
-      "community": 93,
+      "community": 146,
       "norm_label": ".init()"
     },
     {
@@ -4140,7 +4140,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L5",
       "id": "dashboard_dashboardview_dashboardpalette",
-      "community": 162,
+      "community": 215,
       "norm_label": "dashboardpalette"
     },
     {
@@ -4149,7 +4149,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L23",
       "id": "dashboard_dashboardview_dashboardpalette_cardbackground",
-      "community": 162,
+      "community": 215,
       "norm_label": ".cardbackground()"
     },
     {
@@ -4158,7 +4158,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L27",
       "id": "dashboard_dashboardview_dashboardpalette_border",
-      "community": 162,
+      "community": 215,
       "norm_label": ".border()"
     },
     {
@@ -4167,7 +4167,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L31",
       "id": "dashboard_dashboardview_dashboardpalette_canvas",
-      "community": 162,
+      "community": 215,
       "norm_label": ".canvas()"
     },
     {
@@ -4176,7 +4176,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L37",
       "id": "dashboard_dashboardview_dashboardcardmodifier",
-      "community": 162,
+      "community": 215,
       "norm_label": "dashboardcardmodifier"
     },
     {
@@ -4185,7 +4185,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L41",
       "id": "dashboard_dashboardview_dashboardcardmodifier_body",
-      "community": 162,
+      "community": 215,
       "norm_label": ".body()"
     },
     {
@@ -4203,7 +4203,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L53",
       "id": "dashboard_dashboardview_view_dashboardcard",
-      "community": 162,
+      "community": 215,
       "norm_label": ".dashboardcard()"
     },
     {
@@ -4383,7 +4383,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L1042",
       "id": "dashboard_dashboardview_minitradingcalendarcard",
-      "community": 207,
+      "community": 215,
       "norm_label": "minitradingcalendarcard"
     },
     {
@@ -4401,7 +4401,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L1189",
       "id": "dashboard_dashboardview_minicalendarcell",
-      "community": 207,
+      "community": 215,
       "norm_label": "minicalendarcell"
     },
     {
@@ -4410,7 +4410,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L1196",
       "id": "dashboard_dashboardview_minitradingcalendarcard_generatecells",
-      "community": 207,
+      "community": 215,
       "norm_label": ".generatecells()"
     },
     {
@@ -4518,7 +4518,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L2117",
       "id": "dashboard_dashboardview_color",
-      "community": 140,
+      "community": 72,
       "norm_label": "color"
     },
     {
@@ -4527,7 +4527,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Dashboard/DashboardView.swift",
       "source_location": "L2118",
       "id": "dashboard_dashboardview_color_init",
-      "community": 140,
+      "community": 72,
       "norm_label": ".init()"
     },
     {
@@ -4536,7 +4536,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_views_analytics_equitycurveview_swift",
-      "community": 140,
+      "community": 72,
       "norm_label": "equitycurveview.swift"
     },
     {
@@ -4545,7 +4545,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L4",
       "id": "analytics_equitycurveview_equitycurveview",
-      "community": 140,
+      "community": 72,
       "norm_label": "equitycurveview"
     },
     {
@@ -4554,7 +4554,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L9",
       "id": "analytics_equitycurveview_equitycurveview_init",
-      "community": 140,
+      "community": 72,
       "norm_label": ".init()"
     },
     {
@@ -4563,7 +4563,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L150",
       "id": "analytics_equitycurveview_equitycurveview_equitykpicard",
-      "community": 140,
+      "community": 72,
       "norm_label": ".equitykpicard()"
     },
     {
@@ -4572,7 +4572,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L258",
       "id": "analytics_equitycurveview_equitycurveview_charttabbutton",
-      "community": 140,
+      "community": 72,
       "norm_label": ".charttabbutton()"
     },
     {
@@ -4581,7 +4581,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L315",
       "id": "analytics_equitycurveview_equitycurveview_breakdownlegendrow",
-      "community": 140,
+      "community": 72,
       "norm_label": ".breakdownlegendrow()"
     },
     {
@@ -4590,7 +4590,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L608",
       "id": "analytics_equitycurveview_equitycurveview_metricrow",
-      "community": 140,
+      "community": 72,
       "norm_label": ".metricrow()"
     },
     {
@@ -4599,7 +4599,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L684",
       "id": "analytics_equitycurveview_equitycurveview_insightitem",
-      "community": 140,
+      "community": 72,
       "norm_label": ".insightitem()"
     },
     {
@@ -4905,7 +4905,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/ExportService.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_services_exportservice_swift",
-      "community": 29,
+      "community": 39,
       "norm_label": "exportservice.swift"
     },
     {
@@ -4950,7 +4950,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/ExportService.swift",
       "source_location": "L36",
       "id": "services_exportservice_exportserviceprotocol",
-      "community": 29,
+      "community": 39,
       "norm_label": "exportserviceprotocol"
     },
     {
@@ -4959,7 +4959,7 @@
       "source_file": "backend/app/Services/ExportService.php",
       "source_location": "L10",
       "id": "services_exportservice_exportservice",
-      "community": 29,
+      "community": 39,
       "norm_label": "exportservice"
     },
     {
@@ -4968,7 +4968,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/ExportService.swift",
       "source_location": "L45",
       "id": "services_exportservice_exportservice_init",
-      "community": 29,
+      "community": 39,
       "norm_label": ".init()"
     },
     {
@@ -4977,7 +4977,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/ExportService.swift",
       "source_location": "L49",
       "id": "services_exportservice_exportservice_downloadreport",
-      "community": 29,
+      "community": 39,
       "norm_label": ".downloadreport()"
     },
     {
@@ -4986,7 +4986,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/ExportService.swift",
       "source_location": "L53",
       "id": "services_exportservice_exportservice_savefiletodisk",
-      "community": 29,
+      "community": 39,
       "norm_label": ".savefiletodisk()"
     },
     {
@@ -4995,7 +4995,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L1",
       "id": "macos_optionjournal_optionjournal_services_tradeservice_swift",
-      "community": 244,
+      "community": 106,
       "norm_label": "tradeservice.swift"
     },
     {
@@ -5004,7 +5004,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L3",
       "id": "services_tradeservice_tradeserviceprotocol",
-      "community": 244,
+      "community": 106,
       "norm_label": "tradeserviceprotocol"
     },
     {
@@ -5013,7 +5013,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L23",
       "id": "services_tradeservice_tradeservice",
-      "community": 244,
+      "community": 106,
       "norm_label": "tradeservice"
     },
     {
@@ -5022,7 +5022,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L26",
       "id": "services_tradeservice_tradeservice_init",
-      "community": 244,
+      "community": 106,
       "norm_label": ".init()"
     },
     {
@@ -5031,7 +5031,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L30",
       "id": "services_tradeservice_tradeservice_estimatecharges",
-      "community": 244,
+      "community": 106,
       "norm_label": ".estimatecharges()"
     },
     {
@@ -5040,7 +5040,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L39",
       "id": "services_tradeservice_tradeservice_createtrade",
-      "community": 244,
+      "community": 106,
       "norm_label": ".createtrade()"
     },
     {
@@ -5049,7 +5049,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L48",
       "id": "services_tradeservice_tradeservice_bulkimporttrades",
-      "community": 244,
+      "community": 106,
       "norm_label": ".bulkimporttrades()"
     },
     {
@@ -5058,7 +5058,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L57",
       "id": "services_tradeservice_tradeservice_fetchtrades",
-      "community": 244,
+      "community": 106,
       "norm_label": ".fetchtrades()"
     },
     {
@@ -5067,7 +5067,7 @@
       "source_file": "macos/OptionJournal/OptionJournal/Services/TradeService.swift",
       "source_location": "L103",
       "id": "services_tradeservice_tradeservice_deletetrade",
-      "community": 244,
+      "community": 106,
       "norm_label": ".deletetrade()"
     },
     {
@@ -5535,7 +5535,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L11",
       "id": "frontend_package_dependencies",
-      "community": 24,
+      "community": 15,
       "norm_label": "dependencies"
     },
     {
@@ -5544,7 +5544,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L12",
       "id": "frontend_package_dependencies_axios",
-      "community": 24,
+      "community": 15,
       "norm_label": "axios"
     },
     {
@@ -5553,7 +5553,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L13",
       "id": "frontend_package_dependencies_clsx",
-      "community": 24,
+      "community": 15,
       "norm_label": "clsx"
     },
     {
@@ -5562,7 +5562,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L14",
       "id": "frontend_package_dependencies_date_fns",
-      "community": 24,
+      "community": 15,
       "norm_label": "date-fns"
     },
     {
@@ -5571,7 +5571,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L15",
       "id": "frontend_package_dependencies_lucide_react",
-      "community": 24,
+      "community": 15,
       "norm_label": "lucide-react"
     },
     {
@@ -5580,7 +5580,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L16",
       "id": "frontend_package_dependencies_react",
-      "community": 24,
+      "community": 15,
       "norm_label": "react"
     },
     {
@@ -5589,7 +5589,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L17",
       "id": "frontend_package_dependencies_react_dom",
-      "community": 24,
+      "community": 15,
       "norm_label": "react-dom"
     },
     {
@@ -5598,7 +5598,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L18",
       "id": "frontend_package_dependencies_react_router_dom",
-      "community": 24,
+      "community": 15,
       "norm_label": "react-router-dom"
     },
     {
@@ -5607,7 +5607,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L19",
       "id": "frontend_package_dependencies_recharts",
-      "community": 24,
+      "community": 15,
       "norm_label": "recharts"
     },
     {
@@ -5616,7 +5616,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L20",
       "id": "frontend_package_dependencies_tailwind_merge",
-      "community": 24,
+      "community": 15,
       "norm_label": "tailwind-merge"
     },
     {
@@ -5625,7 +5625,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L21",
       "id": "frontend_package_dependencies_xlsx",
-      "community": 24,
+      "community": 15,
       "norm_label": "xlsx"
     },
     {
@@ -5670,7 +5670,7 @@
       "source_file": "frontend/package.json",
       "source_location": "L27",
       "id": "frontend_package_devdependencies_vitejs_plugin_react",
-      "community": 119,
+      "community": 92,
       "norm_label": "@vitejs/plugin-react"
     },
     {
@@ -5697,7 +5697,7 @@
       "source_file": "frontend/public/sw.js",
       "source_location": "L1",
       "id": "frontend_public_sw_js",
-      "community": 233,
+      "community": 106,
       "norm_label": "sw.js"
     },
     {
@@ -5706,7 +5706,7 @@
       "source_file": "frontend/public/sw.js",
       "source_location": "L12",
       "id": "public_sw_precache_assets",
-      "community": 233,
+      "community": 106,
       "norm_label": "precache_assets"
     },
     {
@@ -5715,7 +5715,7 @@
       "source_file": "frontend/public/sw.js",
       "source_location": "L50",
       "id": "public_sw_url",
-      "community": 233,
+      "community": 106,
       "norm_label": "url"
     },
     {
@@ -5724,7 +5724,7 @@
       "source_file": "frontend/public/sw.js",
       "source_location": "L58",
       "id": "public_sw_clone",
-      "community": 233,
+      "community": 106,
       "norm_label": "clone"
     },
     {
@@ -5733,7 +5733,7 @@
       "source_file": "frontend/public/sw.js",
       "source_location": "L87",
       "id": "public_sw_fetchpromise",
-      "community": 233,
+      "community": 106,
       "norm_label": "fetchpromise"
     },
     {
@@ -5814,7 +5814,7 @@
       "source_file": "frontend/src/context/ThemeContext.jsx",
       "source_location": "L1",
       "id": "frontend_src_context_themecontext_jsx",
-      "community": 43,
+      "community": 82,
       "norm_label": "themecontext.jsx"
     },
     {
@@ -5823,7 +5823,7 @@
       "source_file": "frontend/src/context/ThemeContext.jsx",
       "source_location": "L3",
       "id": "context_themecontext_themecontext",
-      "community": 43,
+      "community": 82,
       "norm_label": "themecontext"
     },
     {
@@ -5841,7 +5841,7 @@
       "source_file": "frontend/src/context/ThemeContext.jsx",
       "source_location": "L73",
       "id": "context_themecontext_usetheme",
-      "community": 43,
+      "community": 82,
       "norm_label": "usetheme()"
     },
     {
@@ -5931,7 +5931,7 @@
       "source_file": "frontend/src/context/FilterContext.jsx",
       "source_location": "L44",
       "id": "context_filtercontext_getmonthweekranges",
-      "community": 47,
+      "community": 19,
       "norm_label": "getmonthweekranges()"
     },
     {
@@ -5976,7 +5976,7 @@
       "source_file": "frontend/src/context/DropdownContext.jsx",
       "source_location": "L1",
       "id": "frontend_src_context_dropdowncontext_jsx",
-      "community": 82,
+      "community": 37,
       "norm_label": "dropdowncontext.jsx"
     },
     {
@@ -5985,7 +5985,7 @@
       "source_file": "frontend/src/context/DropdownContext.jsx",
       "source_location": "L6",
       "id": "context_dropdowncontext_dropdowncontext",
-      "community": 82,
+      "community": 37,
       "norm_label": "dropdowncontext"
     },
     {
@@ -6003,7 +6003,7 @@
       "source_file": "frontend/src/context/DropdownContext.jsx",
       "source_location": "L30",
       "id": "context_dropdowncontext_dropdownprovider",
-      "community": 82,
+      "community": 18,
       "norm_label": "dropdownprovider()"
     },
     {
@@ -6012,7 +6012,7 @@
       "source_file": "frontend/src/context/DropdownContext.jsx",
       "source_location": "L270",
       "id": "context_dropdowncontext_usedropdown",
-      "community": 82,
+      "community": 37,
       "norm_label": "usedropdown()"
     },
     {
@@ -6057,7 +6057,7 @@
       "source_file": "frontend/src/context/BrokerageContext.jsx",
       "source_location": "L254",
       "id": "context_brokeragecontext_usebrokerage",
-      "community": 43,
+      "community": 37,
       "norm_label": "usebrokerage()"
     },
     {
@@ -6066,7 +6066,7 @@
       "source_file": "frontend/src/context/LotSizeContext.jsx",
       "source_location": "L1",
       "id": "frontend_src_context_lotsizecontext_jsx",
-      "community": 43,
+      "community": 37,
       "norm_label": "lotsizecontext.jsx"
     },
     {
@@ -6075,7 +6075,7 @@
       "source_file": "frontend/src/context/LotSizeContext.jsx",
       "source_location": "L4",
       "id": "context_lotsizecontext_default_lot_sizes",
-      "community": 43,
+      "community": 37,
       "norm_label": "default_lot_sizes"
     },
     {
@@ -6084,7 +6084,7 @@
       "source_file": "frontend/src/context/LotSizeContext.jsx",
       "source_location": "L17",
       "id": "context_lotsizecontext_standard_indices",
-      "community": 18,
+      "community": 37,
       "norm_label": "standard_indices"
     },
     {
@@ -6093,7 +6093,7 @@
       "source_file": "frontend/src/context/LotSizeContext.jsx",
       "source_location": "L29",
       "id": "context_lotsizecontext_lotsizecontext",
-      "community": 43,
+      "community": 37,
       "norm_label": "lotsizecontext"
     },
     {
@@ -6102,7 +6102,7 @@
       "source_file": "frontend/src/context/LotSizeContext.jsx",
       "source_location": "L31",
       "id": "context_lotsizecontext_lotsizeprovider",
-      "community": 18,
+      "community": 37,
       "norm_label": "lotsizeprovider()"
     },
     {
@@ -6111,7 +6111,7 @@
       "source_file": "frontend/src/context/LotSizeContext.jsx",
       "source_location": "L254",
       "id": "context_lotsizecontext_uselotsizes",
-      "community": 43,
+      "community": 37,
       "norm_label": "uselotsizes()"
     },
     {
@@ -6336,7 +6336,7 @@
       "source_file": "frontend/src/utils/formatters.js",
       "source_location": "L1",
       "id": "frontend_src_utils_formatters_js",
-      "community": 43,
+      "community": 47,
       "norm_label": "formatters.js"
     },
     {
@@ -6345,7 +6345,7 @@
       "source_file": "frontend/src/utils/formatters.js",
       "source_location": "L5",
       "id": "utils_formatters_formatinr",
-      "community": 43,
+      "community": 47,
       "norm_label": "formatinr()"
     },
     {
@@ -6363,7 +6363,7 @@
       "source_file": "frontend/src/utils/formatters.js",
       "source_location": "L40",
       "id": "utils_formatters_formatpct",
-      "community": 43,
+      "community": 47,
       "norm_label": "formatpct()"
     },
     {
@@ -6372,7 +6372,7 @@
       "source_file": "frontend/src/utils/formatters.js",
       "source_location": "L46",
       "id": "utils_formatters_formatdate",
-      "community": 19,
+      "community": 47,
       "norm_label": "formatdate()"
     },
     {
@@ -6390,7 +6390,7 @@
       "source_file": "frontend/src/utils/formatters.js",
       "source_location": "L139",
       "id": "utils_formatters_formattime",
-      "community": 43,
+      "community": 47,
       "norm_label": "formattime()"
     },
     {
@@ -6399,7 +6399,7 @@
       "source_file": "frontend/src/utils/formatters.js",
       "source_location": "L177",
       "id": "utils_formatters_formatdatetime",
-      "community": 43,
+      "community": 47,
       "norm_label": "formatdatetime()"
     },
     {
@@ -6408,7 +6408,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L1",
       "id": "frontend_src_utils_holidays_js",
-      "community": 19,
+      "community": 47,
       "norm_label": "holidays.js"
     },
     {
@@ -6417,7 +6417,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L6",
       "id": "utils_holidays_market_holidays_2026",
-      "community": 19,
+      "community": 47,
       "norm_label": "market_holidays_2026"
     },
     {
@@ -6426,7 +6426,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L25",
       "id": "utils_holidays_annual_national_holidays",
-      "community": 19,
+      "community": 47,
       "norm_label": "annual_national_holidays"
     },
     {
@@ -6435,7 +6435,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L36",
       "id": "utils_holidays_toisodatestring",
-      "community": 19,
+      "community": 47,
       "norm_label": "toisodatestring()"
     },
     {
@@ -6444,7 +6444,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L54",
       "id": "utils_holidays_getmarketholiday",
-      "community": 19,
+      "community": 47,
       "norm_label": "getmarketholiday()"
     },
     {
@@ -6453,7 +6453,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L97",
       "id": "utils_holidays_ismarketholiday",
-      "community": 19,
+      "community": 47,
       "norm_label": "ismarketholiday()"
     },
     {
@@ -6462,7 +6462,7 @@
       "source_file": "frontend/src/utils/holidays.js",
       "source_location": "L105",
       "id": "utils_holidays_getholidaymapformonth",
-      "community": 19,
+      "community": 47,
       "norm_label": "getholidaymapformonth()"
     },
     {
@@ -6696,7 +6696,7 @@
       "source_file": "frontend/src/utils/storyFormatter.jsx",
       "source_location": "L122",
       "id": "utils_storyformatter_renderstorycontent",
-      "community": 228,
+      "community": 237,
       "norm_label": "renderstorycontent()"
     },
     {
@@ -6705,7 +6705,7 @@
       "source_file": "frontend/src/utils/storyFormatter.jsx",
       "source_location": "L326",
       "id": "utils_storyformatter_splitintoshortparagraphs",
-      "community": 228,
+      "community": 237,
       "norm_label": "splitintoshortparagraphs()"
     },
     {
@@ -6795,7 +6795,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyMetricsHeader.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_strategy_builder_strategymetricsheader_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategymetricsheader.jsx"
     },
     {
@@ -6804,7 +6804,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyMetricsHeader.jsx",
       "source_location": "L4",
       "id": "strategy_builder_strategymetricsheader_strategymetricsheader",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategymetricsheader()"
     },
     {
@@ -6813,7 +6813,7 @@
       "source_file": "frontend/src/components/strategy-builder/OptionChainModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_strategy_builder_optionchainmodal_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "optionchainmodal.jsx"
     },
     {
@@ -6822,7 +6822,7 @@
       "source_file": "frontend/src/components/strategy-builder/DraftPortfoliosModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_strategy_builder_draftportfoliosmodal_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "draftportfoliosmodal.jsx"
     },
     {
@@ -6831,7 +6831,7 @@
       "source_file": "frontend/src/components/strategy-builder/DraftPortfoliosModal.jsx",
       "source_location": "L18",
       "id": "strategy_builder_draftportfoliosmodal_draftportfoliosmodal",
-      "community": 37,
+      "community": 43,
       "norm_label": "draftportfoliosmodal()"
     },
     {
@@ -6858,7 +6858,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyPayoffChart.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_strategy_builder_strategypayoffchart_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategypayoffchart.jsx"
     },
     {
@@ -6867,7 +6867,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyPayoffChart.jsx",
       "source_location": "L29",
       "id": "strategy_builder_strategypayoffchart_strategypayoffchart",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategypayoffchart()"
     },
     {
@@ -6876,7 +6876,7 @@
       "source_file": "frontend/src/components/strategy-builder/PnLTable.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_strategy_builder_pnltable_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "pnltable.jsx"
     },
     {
@@ -6885,7 +6885,7 @@
       "source_file": "frontend/src/components/strategy-builder/PnLTable.jsx",
       "source_location": "L3",
       "id": "strategy_builder_pnltable_pnltable",
-      "community": 37,
+      "community": 43,
       "norm_label": "pnltable()"
     },
     {
@@ -6894,7 +6894,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyLegsTable.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_strategy_builder_strategylegstable_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategylegstable.jsx"
     },
     {
@@ -6903,7 +6903,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyLegsTable.jsx",
       "source_location": "L4",
       "id": "strategy_builder_strategylegstable_formatlegexpiry",
-      "community": 37,
+      "community": 43,
       "norm_label": "formatlegexpiry()"
     },
     {
@@ -6912,7 +6912,7 @@
       "source_file": "frontend/src/components/strategy-builder/StrategyLegsTable.jsx",
       "source_location": "L17",
       "id": "strategy_builder_strategylegstable_strategylegstable",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategylegstable()"
     },
     {
@@ -6975,7 +6975,7 @@
       "source_file": "frontend/src/components/trades/ZerodhaContractNoteModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_trades_zerodhacontractnotemodal_jsx",
-      "community": 43,
+      "community": 237,
       "norm_label": "zerodhacontractnotemodal.jsx"
     },
     {
@@ -6984,7 +6984,7 @@
       "source_file": "frontend/src/components/trades/ZerodhaContractNoteModal.jsx",
       "source_location": "L13",
       "id": "trades_zerodhacontractnotemodal_formatkiteinstrument",
-      "community": 43,
+      "community": 237,
       "norm_label": "formatkiteinstrument()"
     },
     {
@@ -6993,7 +6993,7 @@
       "source_file": "frontend/src/components/trades/ZerodhaContractNoteModal.jsx",
       "source_location": "L71",
       "id": "trades_zerodhacontractnotemodal_zerodhacontractnotemodal",
-      "community": 43,
+      "community": 237,
       "norm_label": "zerodhacontractnotemodal()"
     },
     {
@@ -7002,7 +7002,7 @@
       "source_file": "frontend/src/components/trades/ExportModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_trades_exportmodal_jsx",
-      "community": 82,
+      "community": 237,
       "norm_label": "exportmodal.jsx"
     },
     {
@@ -7011,7 +7011,7 @@
       "source_file": "frontend/src/components/trades/ExportModal.jsx",
       "source_location": "L29",
       "id": "trades_exportmodal_trade_columns",
-      "community": 82,
+      "community": 237,
       "norm_label": "trade_columns"
     },
     {
@@ -7020,7 +7020,7 @@
       "source_file": "frontend/src/components/trades/ExportModal.jsx",
       "source_location": "L52",
       "id": "trades_exportmodal_daily_columns",
-      "community": 82,
+      "community": 237,
       "norm_label": "daily_columns"
     },
     {
@@ -7029,7 +7029,7 @@
       "source_file": "frontend/src/components/trades/ExportModal.jsx",
       "source_location": "L66",
       "id": "trades_exportmodal_monthly_columns",
-      "community": 82,
+      "community": 237,
       "norm_label": "monthly_columns"
     },
     {
@@ -7038,7 +7038,7 @@
       "source_file": "frontend/src/components/trades/ExportModal.jsx",
       "source_location": "L80",
       "id": "trades_exportmodal_yearly_columns",
-      "community": 82,
+      "community": 237,
       "norm_label": "yearly_columns"
     },
     {
@@ -7047,7 +7047,7 @@
       "source_file": "frontend/src/components/trades/ExportModal.jsx",
       "source_location": "L93",
       "id": "trades_exportmodal_exportmodal",
-      "community": 82,
+      "community": 237,
       "norm_label": "exportmodal()"
     },
     {
@@ -7056,7 +7056,7 @@
       "source_file": "frontend/src/components/trades/ImageOrderImportModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_trades_imageorderimportmodal_jsx",
-      "community": 43,
+      "community": 82,
       "norm_label": "imageorderimportmodal.jsx"
     },
     {
@@ -7065,7 +7065,7 @@
       "source_file": "frontend/src/components/trades/ImageOrderImportModal.jsx",
       "source_location": "L28",
       "id": "trades_imageorderimportmodal_imageorderimportmodal",
-      "community": 43,
+      "community": 82,
       "norm_label": "imageorderimportmodal()"
     },
     {
@@ -7335,7 +7335,7 @@
       "source_file": "frontend/src/components/trades/EditTradeModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_trades_edittrademodal_jsx",
-      "community": 43,
+      "community": 37,
       "norm_label": "edittrademodal.jsx"
     },
     {
@@ -7344,7 +7344,7 @@
       "source_file": "frontend/src/components/trades/EditTradeModal.jsx",
       "source_location": "L26",
       "id": "trades_edittrademodal_getlegprices",
-      "community": 43,
+      "community": 37,
       "norm_label": "getlegprices()"
     },
     {
@@ -7353,7 +7353,7 @@
       "source_file": "frontend/src/components/trades/EditTradeModal.jsx",
       "source_location": "L47",
       "id": "trades_edittrademodal_resolvescreenshot",
-      "community": 43,
+      "community": 37,
       "norm_label": "resolvescreenshot()"
     },
     {
@@ -7362,7 +7362,7 @@
       "source_file": "frontend/src/components/trades/EditTradeModal.jsx",
       "source_location": "L69",
       "id": "trades_edittrademodal_edittrademodal",
-      "community": 43,
+      "community": 37,
       "norm_label": "edittrademodal()"
     },
     {
@@ -7371,7 +7371,7 @@
       "source_file": "frontend/src/components/trades/EditOrderModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_trades_editordermodal_jsx",
-      "community": 43,
+      "community": 47,
       "norm_label": "editordermodal.jsx"
     },
     {
@@ -7380,7 +7380,7 @@
       "source_file": "frontend/src/components/trades/EditOrderModal.jsx",
       "source_location": "L26",
       "id": "trades_editordermodal_editordermodal",
-      "community": 43,
+      "community": 47,
       "norm_label": "editordermodal()"
     },
     {
@@ -7389,7 +7389,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_applayout_jsx",
-      "community": 47,
+      "community": 237,
       "norm_label": "applayout.jsx"
     },
     {
@@ -7398,7 +7398,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.jsx",
       "source_location": "L12",
       "id": "layout_applayout_applayout",
-      "community": 47,
+      "community": 237,
       "norm_label": "applayout()"
     },
     {
@@ -7407,7 +7407,7 @@
       "source_file": "frontend/src/components/layout/Sidebar.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_sidebar_jsx",
-      "community": 18,
+      "community": 82,
       "norm_label": "sidebar.jsx"
     },
     {
@@ -7416,7 +7416,7 @@
       "source_file": "frontend/src/components/layout/Sidebar.jsx",
       "source_location": "L32",
       "id": "layout_sidebar_sidebar",
-      "community": 18,
+      "community": 82,
       "norm_label": "sidebar()"
     },
     {
@@ -7425,7 +7425,7 @@
       "source_file": "frontend/src/components/layout/Navbar.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_navbar_jsx",
-      "community": 47,
+      "community": 237,
       "norm_label": "navbar.jsx"
     },
     {
@@ -7434,7 +7434,7 @@
       "source_file": "frontend/src/components/layout/Navbar.jsx",
       "source_location": "L20",
       "id": "layout_navbar_navbar",
-      "community": 47,
+      "community": 237,
       "norm_label": "navbar()"
     },
     {
@@ -7461,7 +7461,7 @@
       "source_file": "frontend/src/components/common/ErrorBoundary.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_common_errorboundary_jsx",
-      "community": 47,
+      "community": 237,
       "norm_label": "errorboundary.jsx"
     },
     {
@@ -7533,7 +7533,7 @@
       "source_file": "frontend/src/components/common/StatsCard.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_common_statscard_jsx",
-      "community": 19,
+      "community": 82,
       "norm_label": "statscard.jsx"
     },
     {
@@ -7542,7 +7542,7 @@
       "source_file": "frontend/src/components/common/StatsCard.jsx",
       "source_location": "L5",
       "id": "common_statscard_mainstatscard",
-      "community": 19,
+      "community": 82,
       "norm_label": "mainstatscard()"
     },
     {
@@ -7551,7 +7551,7 @@
       "source_file": "frontend/src/components/common/StatsCard.jsx",
       "source_location": "L98",
       "id": "common_statscard_compactmetriccard",
-      "community": 19,
+      "community": 82,
       "norm_label": "compactmetriccard()"
     },
     {
@@ -7578,7 +7578,7 @@
       "source_file": "frontend/src/components/stories/StoryReaderModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_stories_storyreadermodal_jsx",
-      "community": 228,
+      "community": 237,
       "norm_label": "storyreadermodal.jsx"
     },
     {
@@ -7587,7 +7587,7 @@
       "source_file": "frontend/src/components/stories/StoryReaderModal.jsx",
       "source_location": "L33",
       "id": "stories_storyreadermodal_themes",
-      "community": 228,
+      "community": 237,
       "norm_label": "themes"
     },
     {
@@ -7596,7 +7596,7 @@
       "source_file": "frontend/src/components/stories/StoryReaderModal.jsx",
       "source_location": "L80",
       "id": "stories_storyreadermodal_storyreadermodal",
-      "community": 228,
+      "community": 237,
       "norm_label": "storyreadermodal()"
     },
     {
@@ -7605,7 +7605,7 @@
       "source_file": "frontend/src/components/stories/StoryFormModal.jsx",
       "source_location": "L1",
       "id": "frontend_src_components_stories_storyformmodal_jsx",
-      "community": 228,
+      "community": 237,
       "norm_label": "storyformmodal.jsx"
     },
     {
@@ -7614,7 +7614,7 @@
       "source_file": "frontend/src/components/stories/StoryFormModal.jsx",
       "source_location": "L36",
       "id": "stories_storyformmodal_popular_categories",
-      "community": 228,
+      "community": 237,
       "norm_label": "popular_categories"
     },
     {
@@ -7623,7 +7623,7 @@
       "source_file": "frontend/src/components/stories/StoryFormModal.jsx",
       "source_location": "L47",
       "id": "stories_storyformmodal_cover_colors",
-      "community": 228,
+      "community": 237,
       "norm_label": "cover_colors"
     },
     {
@@ -7632,8 +7632,26 @@
       "source_file": "frontend/src/components/stories/StoryFormModal.jsx",
       "source_location": "L58",
       "id": "stories_storyformmodal_storyformmodal",
-      "community": 228,
+      "community": 237,
       "norm_label": "storyformmodal()"
+    },
+    {
+      "label": "useLivePnl.js",
+      "file_type": "code",
+      "source_file": "frontend/src/hooks/useLivePnl.js",
+      "source_location": "L1",
+      "id": "frontend_src_hooks_uselivepnl_js",
+      "community": 19,
+      "norm_label": "uselivepnl.js"
+    },
+    {
+      "label": "useLivePnl()",
+      "file_type": "code",
+      "source_file": "frontend/src/hooks/useLivePnl.js",
+      "source_location": "L8",
+      "id": "hooks_uselivepnl_uselivepnl",
+      "community": 19,
+      "norm_label": "uselivepnl()"
     },
     {
       "label": "useEscapeKey.js",
@@ -7677,7 +7695,7 @@
       "source_file": "frontend/src/hooks/useEscapeKey.js",
       "source_location": "L128",
       "id": "hooks_useescapekey_useescapekey",
-      "community": 43,
+      "community": 237,
       "norm_label": "useescapekey()"
     },
     {
@@ -7686,7 +7704,7 @@
       "source_file": "frontend/src/api/client.js",
       "source_location": "L1",
       "id": "frontend_src_api_client_js",
-      "community": 47,
+      "community": 43,
       "norm_label": "client.js"
     },
     {
@@ -7695,7 +7713,7 @@
       "source_file": "frontend/src/api/client.js",
       "source_location": "L3",
       "id": "api_client_api",
-      "community": 47,
+      "community": 43,
       "norm_label": "api"
     },
     {
@@ -7704,7 +7722,7 @@
       "source_file": "frontend/src/api/client.js",
       "source_location": "L12",
       "id": "api_client_token",
-      "community": 47,
+      "community": 43,
       "norm_label": "token"
     },
     {
@@ -7767,7 +7785,7 @@
       "source_file": "frontend/src/pages/CapitalManagement.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_capitalmanagement_jsx",
-      "community": 43,
+      "community": 47,
       "norm_label": "capitalmanagement.jsx"
     },
     {
@@ -7776,7 +7794,7 @@
       "source_file": "frontend/src/pages/CapitalManagement.jsx",
       "source_location": "L45",
       "id": "pages_capitalmanagement_gettimeframerange",
-      "community": 43,
+      "community": 47,
       "norm_label": "gettimeframerange()"
     },
     {
@@ -7785,7 +7803,7 @@
       "source_file": "frontend/src/pages/CapitalManagement.jsx",
       "source_location": "L127",
       "id": "pages_capitalmanagement_capitalmanagement",
-      "community": 43,
+      "community": 47,
       "norm_label": "capitalmanagement()"
     },
     {
@@ -7794,23 +7812,23 @@
       "source_file": "frontend/src/pages/AllTrades.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_alltrades_jsx",
-      "community": 43,
+      "community": 19,
       "norm_label": "alltrades.jsx"
     },
     {
       "label": "getLegPrices()",
       "file_type": "code",
       "source_file": "frontend/src/pages/AllTrades.jsx",
-      "source_location": "L68",
+      "source_location": "L70",
       "id": "pages_alltrades_getlegprices",
-      "community": 43,
+      "community": 19,
       "norm_label": "getlegprices()"
     },
     {
       "label": "AllTrades()",
       "file_type": "code",
       "source_file": "frontend/src/pages/AllTrades.jsx",
-      "source_location": "L90",
+      "source_location": "L92",
       "id": "pages_alltrades_alltrades",
       "community": 19,
       "norm_label": "alltrades()"
@@ -7839,7 +7857,7 @@
       "source_file": "frontend/src/pages/AddTrade.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_addtrade_jsx",
-      "community": 43,
+      "community": 37,
       "norm_label": "addtrade.jsx"
     },
     {
@@ -7848,7 +7866,7 @@
       "source_file": "frontend/src/pages/AddTrade.jsx",
       "source_location": "L40",
       "id": "pages_addtrade_addtrade",
-      "community": 43,
+      "community": 37,
       "norm_label": "addtrade()"
     },
     {
@@ -7929,16 +7947,16 @@
       "source_file": "frontend/src/pages/Dashboard.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_dashboard_jsx",
-      "community": 19,
+      "community": 82,
       "norm_label": "dashboard.jsx"
     },
     {
       "label": "Dashboard()",
       "file_type": "code",
       "source_file": "frontend/src/pages/Dashboard.jsx",
-      "source_location": "L41",
+      "source_location": "L42",
       "id": "pages_dashboard_dashboard",
-      "community": 19,
+      "community": 82,
       "norm_label": "dashboard()"
     },
     {
@@ -7947,7 +7965,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_tradingcalendar_jsx",
-      "community": 19,
+      "community": 47,
       "norm_label": "tradingcalendar.jsx"
     },
     {
@@ -7956,7 +7974,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L48",
       "id": "pages_tradingcalendar_getlegprices",
-      "community": 19,
+      "community": 47,
       "norm_label": "getlegprices()"
     },
     {
@@ -7965,7 +7983,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L57",
       "id": "pages_tradingcalendar_getdayofweek",
-      "community": 19,
+      "community": 47,
       "norm_label": "getdayofweek()"
     },
     {
@@ -7974,7 +7992,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L72",
       "id": "pages_tradingcalendar_gettargetdatefromfilter",
-      "community": 19,
+      "community": 47,
       "norm_label": "gettargetdatefromfilter()"
     },
     {
@@ -7983,7 +8001,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L90",
       "id": "pages_tradingcalendar_formatcalendarcellpnl",
-      "community": 19,
+      "community": 47,
       "norm_label": "formatcalendarcellpnl()"
     },
     {
@@ -7992,7 +8010,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L103",
       "id": "pages_tradingcalendar_formataxisthousands",
-      "community": 19,
+      "community": 47,
       "norm_label": "formataxisthousands()"
     },
     {
@@ -8001,7 +8019,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L114",
       "id": "pages_tradingcalendar_monthlybartooltip",
-      "community": 19,
+      "community": 47,
       "norm_label": "monthlybartooltip()"
     },
     {
@@ -8010,7 +8028,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L153",
       "id": "pages_tradingcalendar_dailytrendtooltip",
-      "community": 19,
+      "community": 47,
       "norm_label": "dailytrendtooltip()"
     },
     {
@@ -8019,7 +8037,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L185",
       "id": "pages_tradingcalendar_weekdaytooltip",
-      "community": 19,
+      "community": 47,
       "norm_label": "weekdaytooltip()"
     },
     {
@@ -8028,7 +8046,7 @@
       "source_file": "frontend/src/pages/TradingCalendar.jsx",
       "source_location": "L216",
       "id": "pages_tradingcalendar_tradingcalendar",
-      "community": 19,
+      "community": 47,
       "norm_label": "tradingcalendar()"
     },
     {
@@ -8109,7 +8127,7 @@
       "source_file": "frontend/src/pages/Settings.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_settings_jsx",
-      "community": 18,
+      "community": 37,
       "norm_label": "settings.jsx"
     },
     {
@@ -8118,7 +8136,7 @@
       "source_file": "frontend/src/pages/Settings.jsx",
       "source_location": "L49",
       "id": "pages_settings_settings",
-      "community": 18,
+      "community": 37,
       "norm_label": "settings()"
     },
     {
@@ -8172,7 +8190,7 @@
       "source_file": "frontend/src/pages/StrategyBuilder.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_strategybuilder_jsx",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategybuilder.jsx"
     },
     {
@@ -8181,7 +8199,7 @@
       "source_file": "frontend/src/pages/StrategyBuilder.jsx",
       "source_location": "L32",
       "id": "pages_strategybuilder_strategybuilder",
-      "community": 37,
+      "community": 43,
       "norm_label": "strategybuilder()"
     },
     {
@@ -8190,7 +8208,7 @@
       "source_file": "frontend/src/pages/PineScriptManager.jsx",
       "source_location": "L1",
       "id": "frontend_src_pages_pinescriptmanager_jsx",
-      "community": 43,
+      "community": 82,
       "norm_label": "pinescriptmanager.jsx"
     },
     {
@@ -8199,7 +8217,7 @@
       "source_file": "frontend/src/pages/PineScriptManager.jsx",
       "source_location": "L39",
       "id": "pages_pinescriptmanager_pinescriptmanager",
-      "community": 43,
+      "community": 82,
       "norm_label": "pinescriptmanager()"
     },
     {
@@ -8307,7 +8325,7 @@
       "source_file": "backend/package.json",
       "source_location": "L12",
       "id": "backend_package_devdependencies_laravel_vite_plugin",
-      "community": 119,
+      "community": 92,
       "norm_label": "laravel-vite-plugin"
     },
     {
@@ -8415,7 +8433,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L8",
       "id": "backend_composer_require",
-      "community": 253,
+      "community": 23,
       "norm_label": "require"
     },
     {
@@ -8424,7 +8442,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L9",
       "id": "backend_composer_require_php",
-      "community": 253,
+      "community": 23,
       "norm_label": "php"
     },
     {
@@ -8433,7 +8451,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L10",
       "id": "backend_composer_require_barryvdh_laravel_dompdf",
-      "community": 253,
+      "community": 23,
       "norm_label": "barryvdh/laravel-dompdf"
     },
     {
@@ -8442,7 +8460,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L11",
       "id": "backend_composer_require_laravel_framework",
-      "community": 253,
+      "community": 23,
       "norm_label": "laravel/framework"
     },
     {
@@ -8451,7 +8469,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L12",
       "id": "backend_composer_require_laravel_sanctum",
-      "community": 253,
+      "community": 23,
       "norm_label": "laravel/sanctum"
     },
     {
@@ -8460,7 +8478,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L13",
       "id": "backend_composer_require_laravel_tinker",
-      "community": 253,
+      "community": 23,
       "norm_label": "laravel/tinker"
     },
     {
@@ -8469,7 +8487,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L15",
       "id": "backend_composer_require_dev",
-      "community": 248,
+      "community": 23,
       "norm_label": "require-dev"
     },
     {
@@ -8478,7 +8496,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L16",
       "id": "backend_composer_require_dev_fakerphp_faker",
-      "community": 248,
+      "community": 23,
       "norm_label": "fakerphp/faker"
     },
     {
@@ -8487,7 +8505,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L17",
       "id": "backend_composer_require_dev_laravel_pail",
-      "community": 248,
+      "community": 23,
       "norm_label": "laravel/pail"
     },
     {
@@ -8496,7 +8514,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L18",
       "id": "backend_composer_require_dev_laravel_pao",
-      "community": 248,
+      "community": 23,
       "norm_label": "laravel/pao"
     },
     {
@@ -8505,7 +8523,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L19",
       "id": "backend_composer_require_dev_laravel_pint",
-      "community": 248,
+      "community": 23,
       "norm_label": "laravel/pint"
     },
     {
@@ -8514,7 +8532,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L20",
       "id": "backend_composer_require_dev_mockery_mockery",
-      "community": 248,
+      "community": 23,
       "norm_label": "mockery/mockery"
     },
     {
@@ -8523,7 +8541,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L21",
       "id": "backend_composer_require_dev_nunomaduro_collision",
-      "community": 248,
+      "community": 23,
       "norm_label": "nunomaduro/collision"
     },
     {
@@ -8532,7 +8550,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L22",
       "id": "backend_composer_require_dev_phpunit_phpunit",
-      "community": 248,
+      "community": 23,
       "norm_label": "phpunit/phpunit"
     },
     {
@@ -8550,7 +8568,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L25",
       "id": "backend_composer_autoload_psr_4",
-      "community": 256,
+      "community": 23,
       "norm_label": "psr-4"
     },
     {
@@ -8559,7 +8577,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L26",
       "id": "backend_composer_psr_4_app",
-      "community": 256,
+      "community": 23,
       "norm_label": "app\\\\"
     },
     {
@@ -8568,7 +8586,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L27",
       "id": "backend_composer_psr_4_database_factories",
-      "community": 256,
+      "community": 23,
       "norm_label": "database\\\\factories\\\\"
     },
     {
@@ -8577,7 +8595,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L28",
       "id": "backend_composer_psr_4_database_seeders",
-      "community": 256,
+      "community": 23,
       "norm_label": "database\\\\seeders\\\\"
     },
     {
@@ -8613,7 +8631,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L36",
       "id": "backend_composer_scripts",
-      "community": 238,
+      "community": 23,
       "norm_label": "scripts"
     },
     {
@@ -8622,7 +8640,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L37",
       "id": "backend_composer_scripts_setup",
-      "community": 238,
+      "community": 23,
       "norm_label": "setup"
     },
     {
@@ -8631,7 +8649,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L45",
       "id": "backend_composer_scripts_dev",
-      "community": 238,
+      "community": 23,
       "norm_label": "dev"
     },
     {
@@ -8640,7 +8658,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L49",
       "id": "backend_composer_scripts_test",
-      "community": 238,
+      "community": 23,
       "norm_label": "test"
     },
     {
@@ -8649,7 +8667,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L53",
       "id": "backend_composer_scripts_post_autoload_dump",
-      "community": 238,
+      "community": 23,
       "norm_label": "post-autoload-dump"
     },
     {
@@ -8658,7 +8676,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L57",
       "id": "backend_composer_scripts_post_update_cmd",
-      "community": 238,
+      "community": 23,
       "norm_label": "post-update-cmd"
     },
     {
@@ -8667,7 +8685,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L60",
       "id": "backend_composer_scripts_post_root_package_install",
-      "community": 238,
+      "community": 23,
       "norm_label": "post-root-package-install"
     },
     {
@@ -8676,7 +8694,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L63",
       "id": "backend_composer_scripts_post_create_project_cmd",
-      "community": 238,
+      "community": 23,
       "norm_label": "post-create-project-cmd"
     },
     {
@@ -8685,7 +8703,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L68",
       "id": "backend_composer_scripts_pre_package_uninstall",
-      "community": 238,
+      "community": 23,
       "norm_label": "pre-package-uninstall"
     },
     {
@@ -8721,7 +8739,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L77",
       "id": "backend_composer_config",
-      "community": 249,
+      "community": 74,
       "norm_label": "config"
     },
     {
@@ -8730,7 +8748,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L78",
       "id": "backend_composer_config_optimize_autoloader",
-      "community": 249,
+      "community": 74,
       "norm_label": "optimize-autoloader"
     },
     {
@@ -8739,7 +8757,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L79",
       "id": "backend_composer_config_preferred_install",
-      "community": 249,
+      "community": 74,
       "norm_label": "preferred-install"
     },
     {
@@ -8748,7 +8766,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L80",
       "id": "backend_composer_config_sort_packages",
-      "community": 249,
+      "community": 74,
       "norm_label": "sort-packages"
     },
     {
@@ -8757,7 +8775,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L81",
       "id": "backend_composer_config_allow_plugins",
-      "community": 249,
+      "community": 74,
       "norm_label": "allow-plugins"
     },
     {
@@ -8766,7 +8784,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L82",
       "id": "backend_composer_allow_plugins_pestphp_pest_plugin",
-      "community": 249,
+      "community": 74,
       "norm_label": "pestphp/pest-plugin"
     },
     {
@@ -8775,7 +8793,7 @@
       "source_file": "backend/composer.json",
       "source_location": "L83",
       "id": "backend_composer_allow_plugins_php_http_discovery",
-      "community": 249,
+      "community": 74,
       "norm_label": "php-http/discovery"
     },
     {
@@ -9315,7 +9333,7 @@
       "source_file": "backend/database/seeders/LotSizeSeeder.php",
       "source_location": "L1",
       "id": "backend_database_seeders_lotsizeseeder_php",
-      "community": 258,
+      "community": 116,
       "norm_label": "lotsizeseeder.php"
     },
     {
@@ -9324,7 +9342,7 @@
       "source_file": "backend/database/seeders/LotSizeSeeder.php",
       "source_location": "L9",
       "id": "seeders_lotsizeseeder_lotsizeseeder",
-      "community": 258,
+      "community": 116,
       "norm_label": "lotsizeseeder"
     },
     {
@@ -9333,7 +9351,7 @@
       "source_file": "backend/database/seeders/LotSizeSeeder.php",
       "source_location": "L11",
       "id": "seeders_lotsizeseeder_lotsizeseeder_run",
-      "community": 258,
+      "community": 116,
       "norm_label": ".run()"
     },
     {
@@ -9342,7 +9360,7 @@
       "source_file": "backend/database/seeders/DatabaseSeeder.php",
       "source_location": "L1",
       "id": "backend_database_seeders_databaseseeder_php",
-      "community": 39,
+      "community": 116,
       "norm_label": "databaseseeder.php"
     },
     {
@@ -9351,7 +9369,7 @@
       "source_file": "backend/database/seeders/DatabaseSeeder.php",
       "source_location": "L14",
       "id": "seeders_databaseseeder_databaseseeder",
-      "community": 39,
+      "community": 116,
       "norm_label": "databaseseeder"
     },
     {
@@ -9360,7 +9378,7 @@
       "source_file": "backend/database/seeders/DatabaseSeeder.php",
       "source_location": "L16",
       "id": "seeders_databaseseeder_databaseseeder_run",
-      "community": 39,
+      "community": 116,
       "norm_label": ".run()"
     },
     {
@@ -9504,7 +9522,7 @@
       "source_file": "backend/app/Models/TradeScreenshot.php",
       "source_location": "L1",
       "id": "backend_app_models_tradescreenshot_php",
-      "community": 233,
+      "community": 106,
       "norm_label": "tradescreenshot.php"
     },
     {
@@ -9513,7 +9531,7 @@
       "source_file": "backend/app/Models/TradeScreenshot.php",
       "source_location": "L9",
       "id": "models_tradescreenshot_tradescreenshot",
-      "community": 233,
+      "community": 106,
       "norm_label": "tradescreenshot"
     },
     {
@@ -9522,7 +9540,7 @@
       "source_file": "backend/app/Models/TradeScreenshot.php",
       "source_location": "L23",
       "id": "models_tradescreenshot_tradescreenshot_geturlattribute",
-      "community": 233,
+      "community": 106,
       "norm_label": ".geturlattribute()"
     },
     {
@@ -9531,7 +9549,7 @@
       "source_file": "backend/app/Models/TradeScreenshot.php",
       "source_location": "L36",
       "id": "models_tradescreenshot_tradescreenshot_trade",
-      "community": 233,
+      "community": 106,
       "norm_label": ".trade()"
     },
     {
@@ -9576,7 +9594,7 @@
       "source_file": "backend/app/Models/IndexLotSize.php",
       "source_location": "L1",
       "id": "backend_app_models_indexlotsize_php",
-      "community": 39,
+      "community": 116,
       "norm_label": "indexlotsize.php"
     },
     {
@@ -9585,7 +9603,7 @@
       "source_file": "backend/app/Models/IndexLotSize.php",
       "source_location": "L9",
       "id": "models_indexlotsize_indexlotsize",
-      "community": 39,
+      "community": 116,
       "norm_label": "indexlotsize"
     },
     {
@@ -9594,7 +9612,7 @@
       "source_file": "backend/app/Models/IndexLotSize.php",
       "source_location": "L24",
       "id": "models_indexlotsize_indexlotsize_casts",
-      "community": 39,
+      "community": 116,
       "norm_label": ".casts()"
     },
     {
@@ -9603,7 +9621,7 @@
       "source_file": "backend/app/Models/IndexLotSize.php",
       "source_location": "L32",
       "id": "models_indexlotsize_indexlotsize_user",
-      "community": 39,
+      "community": 116,
       "norm_label": ".user()"
     },
     {
@@ -9612,7 +9630,7 @@
       "source_file": "backend/app/Models/IndexLotSize.php",
       "source_location": "L40",
       "id": "models_indexlotsize_indexlotsize_getexchangedefaults",
-      "community": 39,
+      "community": 116,
       "norm_label": ".getexchangedefaults()"
     },
     {
@@ -9621,7 +9639,7 @@
       "source_file": "backend/app/Models/IndexLotSize.php",
       "source_location": "L58",
       "id": "models_indexlotsize_indexlotsize_seeddefaultsforuser",
-      "community": 39,
+      "community": 116,
       "norm_label": ".seeddefaultsforuser()"
     },
     {
@@ -10107,7 +10125,7 @@
       "source_file": "backend/app/Models/Trade.php",
       "source_location": "L135",
       "id": "models_trade_trade_getscreenshoturlattribute",
-      "community": 233,
+      "community": 106,
       "norm_label": ".getscreenshoturlattribute()"
     },
     {
@@ -11133,7 +11151,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L1",
       "id": "backend_app_http_controllers_api_lotsizecontroller_php",
-      "community": 39,
+      "community": 116,
       "norm_label": "lotsizecontroller.php"
     },
     {
@@ -11142,7 +11160,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L11",
       "id": "api_lotsizecontroller_lotsizecontroller",
-      "community": 39,
+      "community": 116,
       "norm_label": "lotsizecontroller"
     },
     {
@@ -11151,7 +11169,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L16",
       "id": "api_lotsizecontroller_lotsizecontroller_index",
-      "community": 39,
+      "community": 116,
       "norm_label": ".index()"
     },
     {
@@ -11160,7 +11178,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L51",
       "id": "api_lotsizecontroller_lotsizecontroller_store",
-      "community": 39,
+      "community": 116,
       "norm_label": ".store()"
     },
     {
@@ -11169,7 +11187,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L86",
       "id": "api_lotsizecontroller_lotsizecontroller_batchupdate",
-      "community": 39,
+      "community": 116,
       "norm_label": ".batchupdate()"
     },
     {
@@ -11178,7 +11196,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L120",
       "id": "api_lotsizecontroller_lotsizecontroller_destroy",
-      "community": 39,
+      "community": 116,
       "norm_label": ".destroy()"
     },
     {
@@ -11187,7 +11205,7 @@
       "source_file": "backend/app/Http/Controllers/Api/LotSizeController.php",
       "source_location": "L143",
       "id": "api_lotsizecontroller_lotsizecontroller_reset",
-      "community": 39,
+      "community": 116,
       "norm_label": ".reset()"
     },
     {
@@ -11353,10 +11371,28 @@
       "norm_label": ".__construct()"
     },
     {
+      "label": ".buildFilteredTradesQuery()",
+      "file_type": "code",
+      "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
+      "source_location": "L30",
+      "id": "api_tradecontroller_tradecontroller_buildfilteredtradesquery",
+      "community": 116,
+      "norm_label": ".buildfilteredtradesquery()"
+    },
+    {
+      "label": ".livePnl()",
+      "file_type": "code",
+      "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
+      "source_location": "L101",
+      "id": "api_tradecontroller_tradecontroller_livepnl",
+      "community": 116,
+      "norm_label": ".livepnl()"
+    },
+    {
       "label": ".index()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L26",
+      "source_location": "L123",
       "id": "api_tradecontroller_tradecontroller_index",
       "community": 116,
       "norm_label": ".index()"
@@ -11365,7 +11401,7 @@
       "label": ".store()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L151",
+      "source_location": "L187",
       "id": "api_tradecontroller_tradecontroller_store",
       "community": 116,
       "norm_label": ".store()"
@@ -11374,7 +11410,7 @@
       "label": ".show()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L408",
+      "source_location": "L444",
       "id": "api_tradecontroller_tradecontroller_show",
       "community": 116,
       "norm_label": ".show()"
@@ -11383,7 +11419,7 @@
       "label": ".update()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L415",
+      "source_location": "L451",
       "id": "api_tradecontroller_tradecontroller_update",
       "community": 116,
       "norm_label": ".update()"
@@ -11392,7 +11428,7 @@
       "label": ".uploadScreenshots()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L554",
+      "source_location": "L590",
       "id": "api_tradecontroller_tradecontroller_uploadscreenshots",
       "community": 116,
       "norm_label": ".uploadscreenshots()"
@@ -11401,7 +11437,7 @@
       "label": ".uploadScreenshot()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L605",
+      "source_location": "L641",
       "id": "api_tradecontroller_tradecontroller_uploadscreenshot",
       "community": 116,
       "norm_label": ".uploadscreenshot()"
@@ -11410,7 +11446,7 @@
       "label": ".deleteSingleScreenshot()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L610",
+      "source_location": "L646",
       "id": "api_tradecontroller_tradecontroller_deletesinglescreenshot",
       "community": 116,
       "norm_label": ".deletesinglescreenshot()"
@@ -11419,7 +11455,7 @@
       "label": ".deleteScreenshot()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L637",
+      "source_location": "L673",
       "id": "api_tradecontroller_tradecontroller_deletescreenshot",
       "community": 116,
       "norm_label": ".deletescreenshot()"
@@ -11428,7 +11464,7 @@
       "label": ".destroy()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L661",
+      "source_location": "L697",
       "id": "api_tradecontroller_tradecontroller_destroy",
       "community": 116,
       "norm_label": ".destroy()"
@@ -11437,7 +11473,7 @@
       "label": ".allIds()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L690",
+      "source_location": "L726",
       "id": "api_tradecontroller_tradecontroller_allids",
       "community": 116,
       "norm_label": ".allids()"
@@ -11446,7 +11482,7 @@
       "label": ".bulkDestroy()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L803",
+      "source_location": "L839",
       "id": "api_tradecontroller_tradecontroller_bulkdestroy",
       "community": 116,
       "norm_label": ".bulkdestroy()"
@@ -11455,7 +11491,7 @@
       "label": ".duplicate()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L856",
+      "source_location": "L892",
       "id": "api_tradecontroller_tradecontroller_duplicate",
       "community": 116,
       "norm_label": ".duplicate()"
@@ -11464,7 +11500,7 @@
       "label": ".estimateCharges()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L885",
+      "source_location": "L921",
       "id": "api_tradecontroller_tradecontroller_estimatecharges",
       "community": 116,
       "norm_label": ".estimatecharges()"
@@ -11473,16 +11509,16 @@
       "label": ".resetAllData()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L946",
+      "source_location": "L982",
       "id": "api_tradecontroller_tradecontroller_resetalldata",
-      "community": 233,
+      "community": 106,
       "norm_label": ".resetalldata()"
     },
     {
       "label": ".bulkImport()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L994",
+      "source_location": "L1030",
       "id": "api_tradecontroller_tradecontroller_bulkimport",
       "community": 116,
       "norm_label": ".bulkimport()"
@@ -11491,7 +11527,7 @@
       "label": ".addOrder()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1093",
+      "source_location": "L1129",
       "id": "api_tradecontroller_tradecontroller_addorder",
       "community": 116,
       "norm_label": ".addorder()"
@@ -11500,7 +11536,7 @@
       "label": ".updateOrder()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1310",
+      "source_location": "L1346",
       "id": "api_tradecontroller_tradecontroller_updateorder",
       "community": 116,
       "norm_label": ".updateorder()"
@@ -11509,7 +11545,7 @@
       "label": ".destroyOrder()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1440",
+      "source_location": "L1476",
       "id": "api_tradecontroller_tradecontroller_destroyorder",
       "community": 116,
       "norm_label": ".destroyorder()"
@@ -11518,7 +11554,7 @@
       "label": ".recalculateTradeFromOrders()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1464",
+      "source_location": "L1500",
       "id": "api_tradecontroller_tradecontroller_recalculatetradefromorders",
       "community": 116,
       "norm_label": ".recalculatetradefromorders()"
@@ -11527,16 +11563,16 @@
       "label": ".syncOrdersFromTrade()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1469",
+      "source_location": "L1505",
       "id": "api_tradecontroller_tradecontroller_syncordersfromtrade",
-      "community": 39,
+      "community": 116,
       "norm_label": ".syncordersfromtrade()"
     },
     {
       "label": ".authorizeTrade()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1701",
+      "source_location": "L1737",
       "id": "api_tradecontroller_tradecontroller_authorizetrade",
       "community": 116,
       "norm_label": ".authorizetrade()"
@@ -11545,7 +11581,7 @@
       "label": ".parseScreenshot()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1708",
+      "source_location": "L1744",
       "id": "api_tradecontroller_tradecontroller_parsescreenshot",
       "community": 116,
       "norm_label": ".parsescreenshot()"
@@ -11554,7 +11590,7 @@
       "label": ".importScreenshotOrders()",
       "file_type": "code",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
-      "source_location": "L1729",
+      "source_location": "L1765",
       "id": "api_tradecontroller_tradecontroller_importscreenshotorders",
       "community": 116,
       "norm_label": ".importscreenshotorders()"
@@ -12067,7 +12103,7 @@
       "label": ".getContractNote()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L453",
+      "source_location": "L455",
       "id": "services_zerodhakiteservice_zerodhakiteservice_getcontractnote",
       "community": 74,
       "norm_label": ".getcontractnote()"
@@ -12076,7 +12112,7 @@
       "label": ".importOrdersToJournal()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L585",
+      "source_location": "L587",
       "id": "services_zerodhakiteservice_zerodhakiteservice_importorderstojournal",
       "community": 74,
       "norm_label": ".importorderstojournal()"
@@ -12085,7 +12121,7 @@
       "label": ".extractRequestToken()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L717",
+      "source_location": "L719",
       "id": "services_zerodhakiteservice_zerodhakiteservice_extractrequesttoken",
       "community": 74,
       "norm_label": ".extractrequesttoken()"
@@ -12094,7 +12130,7 @@
       "label": ".exchangeAndSaveToken()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L731",
+      "source_location": "L733",
       "id": "services_zerodhakiteservice_zerodhakiteservice_exchangeandsavetoken",
       "community": 74,
       "norm_label": ".exchangeandsavetoken()"
@@ -12103,7 +12139,7 @@
       "label": ".saveAccessTokenDirect()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L791",
+      "source_location": "L793",
       "id": "services_zerodhakiteservice_zerodhakiteservice_saveaccesstokendirect",
       "community": 74,
       "norm_label": ".saveaccesstokendirect()"
@@ -12112,7 +12148,7 @@
       "label": ".exchangeRequestToken()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L834",
+      "source_location": "L836",
       "id": "services_zerodhakiteservice_zerodhakiteservice_exchangerequesttoken",
       "community": 74,
       "norm_label": ".exchangerequesttoken()"
@@ -12121,7 +12157,7 @@
       "label": ".fetchProfileFromKite()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L855",
+      "source_location": "L857",
       "id": "services_zerodhakiteservice_zerodhakiteservice_fetchprofilefromkite",
       "community": 74,
       "norm_label": ".fetchprofilefromkite()"
@@ -12130,7 +12166,7 @@
       "label": ".sortOrdersDescending()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L874",
+      "source_location": "L876",
       "id": "services_zerodhakiteservice_zerodhakiteservice_sortordersdescending",
       "community": 74,
       "norm_label": ".sortordersdescending()"
@@ -12139,7 +12175,7 @@
       "label": ".filterExecutedOrders()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L892",
+      "source_location": "L894",
       "id": "services_zerodhakiteservice_zerodhakiteservice_filterexecutedorders",
       "community": 74,
       "norm_label": ".filterexecutedorders()"
@@ -12148,7 +12184,7 @@
       "label": ".calculateSummary()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L904",
+      "source_location": "L906",
       "id": "services_zerodhakiteservice_zerodhakiteservice_calculatesummary",
       "community": 74,
       "norm_label": ".calculatesummary()"
@@ -12157,7 +12193,7 @@
       "label": ".parseTradingSymbol()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L1049",
+      "source_location": "L1051",
       "id": "services_zerodhakiteservice_zerodhakiteservice_parsetradingsymbol",
       "community": 74,
       "norm_label": ".parsetradingsymbol()"
@@ -12166,7 +12202,7 @@
       "label": ".getUserLotSizes()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L1124",
+      "source_location": "L1126",
       "id": "services_zerodhakiteservice_zerodhakiteservice_getuserlotsizes",
       "community": 74,
       "norm_label": ".getuserlotsizes()"
@@ -12175,7 +12211,7 @@
       "label": ".syncTodayOrdersToJournal()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L1149",
+      "source_location": "L1151",
       "id": "services_zerodhakiteservice_zerodhakiteservice_synctodayorderstojournal",
       "community": 74,
       "norm_label": ".synctodayorderstojournal()"
@@ -12184,7 +12220,7 @@
       "label": ".formatIntegrationResponse()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L1364",
+      "source_location": "L1366",
       "id": "services_zerodhakiteservice_zerodhakiteservice_formatintegrationresponse",
       "community": 74,
       "norm_label": ".formatintegrationresponse()"
@@ -12193,7 +12229,7 @@
       "label": ".getMockDetails()",
       "file_type": "code",
       "source_file": "backend/app/Services/ZerodhaKiteService.php",
-      "source_location": "L1387",
+      "source_location": "L1389",
       "id": "services_zerodhakiteservice_zerodhakiteservice_getmockdetails",
       "community": 74,
       "norm_label": ".getmockdetails()"
@@ -12204,7 +12240,7 @@
       "source_file": "backend/app/Services/OptionChainService.php",
       "source_location": "L1",
       "id": "backend_app_services_optionchainservice_php",
-      "community": 163,
+      "community": 74,
       "norm_label": "optionchainservice.php"
     },
     {
@@ -12213,7 +12249,7 @@
       "source_file": "backend/app/Services/OptionChainService.php",
       "source_location": "L11",
       "id": "services_optionchainservice_optionchainservice",
-      "community": 163,
+      "community": 74,
       "norm_label": "optionchainservice"
     },
     {
@@ -12222,7 +12258,7 @@
       "source_file": "backend/app/Services/OptionChainService.php",
       "source_location": "L70",
       "id": "services_optionchainservice_optionchainservice_getatmstrikes",
-      "community": 163,
+      "community": 74,
       "norm_label": ".getatmstrikes()"
     },
     {
@@ -12231,88 +12267,97 @@
       "source_file": "backend/app/Services/OptionChainService.php",
       "source_location": "L100",
       "id": "services_optionchainservice_optionchainservice_getoptionchain",
-      "community": 163,
+      "community": 74,
       "norm_label": ".getoptionchain()"
+    },
+    {
+      "label": ".resolvePythonBinary()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/OptionChainService.php",
+      "source_location": "L315",
+      "id": "services_optionchainservice_optionchainservice_resolvepythonbinary",
+      "community": 74,
+      "norm_label": ".resolvepythonbinary()"
     },
     {
       "label": ".getSpotMarketData()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L310",
+      "source_location": "L328",
       "id": "services_optionchainservice_optionchainservice_getspotmarketdata",
-      "community": 163,
+      "community": 74,
       "norm_label": ".getspotmarketdata()"
     },
     {
       "label": ".fetchSpotMarketData()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L328",
+      "source_location": "L346",
       "id": "services_optionchainservice_optionchainservice_fetchspotmarketdata",
-      "community": 163,
+      "community": 74,
       "norm_label": ".fetchspotmarketdata()"
     },
     {
       "label": ".getIndiaVix()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L377",
+      "source_location": "L395",
       "id": "services_optionchainservice_optionchainservice_getindiavix",
-      "community": 163,
+      "community": 74,
       "norm_label": ".getindiavix()"
     },
     {
       "label": ".fetchIndiaVix()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L394",
+      "source_location": "L412",
       "id": "services_optionchainservice_optionchainservice_fetchindiavix",
-      "community": 163,
+      "community": 74,
       "norm_label": ".fetchindiavix()"
     },
     {
       "label": ".generateUpcomingExpiries()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L419",
+      "source_location": "L437",
       "id": "services_optionchainservice_optionchainservice_generateupcomingexpiries",
-      "community": 163,
+      "community": 74,
       "norm_label": ".generateupcomingexpiries()"
     },
     {
       "label": ".calculateBlackScholes()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L455",
+      "source_location": "L473",
       "id": "services_optionchainservice_optionchainservice_calculateblackscholes",
-      "community": 163,
+      "community": 74,
       "norm_label": ".calculateblackscholes()"
     },
     {
       "label": ".normCdf()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L514",
+      "source_location": "L532",
       "id": "services_optionchainservice_optionchainservice_normcdf",
-      "community": 163,
+      "community": 74,
       "norm_label": ".normcdf()"
     },
     {
       "label": ".normPdf()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L538",
+      "source_location": "L556",
       "id": "services_optionchainservice_optionchainservice_normpdf",
-      "community": 163,
+      "community": 74,
       "norm_label": ".normpdf()"
     },
     {
       "label": ".calculateMaxPain()",
       "file_type": "code",
       "source_file": "backend/app/Services/OptionChainService.php",
-      "source_location": "L546",
+      "source_location": "L564",
       "id": "services_optionchainservice_optionchainservice_calculatemaxpain",
-      "community": 163,
+      "community": 74,
       "norm_label": ".calculatemaxpain()"
     },
     {
@@ -12690,7 +12735,7 @@
       "source_file": "backend/app/Services/ExportService.php",
       "source_location": "L1",
       "id": "backend_app_services_exportservice_php",
-      "community": 29,
+      "community": 39,
       "norm_label": "exportservice.php"
     },
     {
@@ -12699,7 +12744,7 @@
       "source_file": "backend/app/Services/ExportService.php",
       "source_location": "L15",
       "id": "services_exportservice_exportservice_exportcsv",
-      "community": 29,
+      "community": 39,
       "norm_label": ".exportcsv()"
     },
     {
@@ -12708,7 +12753,7 @@
       "source_file": "backend/app/Services/ExportService.php",
       "source_location": "L113",
       "id": "services_exportservice_exportservice_exportexcel",
-      "community": 29,
+      "community": 39,
       "norm_label": ".exportexcel()"
     },
     {
@@ -12717,7 +12762,7 @@
       "source_file": "backend/app/Services/ExportService.php",
       "source_location": "L121",
       "id": "services_exportservice_exportservice_exportpdf",
-      "community": 29,
+      "community": 39,
       "norm_label": ".exportpdf()"
     },
     {
@@ -12726,7 +12771,7 @@
       "source_file": "backend/app/Services/TradingCalculationService.php",
       "source_location": "L1",
       "id": "backend_app_services_tradingcalculationservice_php",
-      "community": 252,
+      "community": 116,
       "norm_label": "tradingcalculationservice.php"
     },
     {
@@ -12735,7 +12780,7 @@
       "source_file": "backend/app/Services/TradingCalculationService.php",
       "source_location": "L9",
       "id": "services_tradingcalculationservice_tradingcalculationservice",
-      "community": 252,
+      "community": 116,
       "norm_label": "tradingcalculationservice"
     },
     {
@@ -12744,7 +12789,7 @@
       "source_file": "backend/app/Services/TradingCalculationService.php",
       "source_location": "L14",
       "id": "services_tradingcalculationservice_tradingcalculationservice_calculate",
-      "community": 252,
+      "community": 116,
       "norm_label": ".calculate()"
     },
     {
@@ -12753,7 +12798,7 @@
       "source_file": "backend/app/Services/TradingCalculationService.php",
       "source_location": "L111",
       "id": "services_tradingcalculationservice_tradingcalculationservice_estimateindiancharges",
-      "community": 252,
+      "community": 116,
       "norm_label": ".estimateindiancharges()"
     },
     {
@@ -12762,7 +12807,7 @@
       "source_file": "backend/app/Services/TradingCalculationService.php",
       "source_location": "L184",
       "id": "services_tradingcalculationservice_tradingcalculationservice_estimatesingleordercharges",
-      "community": 252,
+      "community": 116,
       "norm_label": ".estimatesingleordercharges()"
     },
     {
@@ -12771,8 +12816,98 @@
       "source_file": "backend/app/Services/TradingCalculationService.php",
       "source_location": "L235",
       "id": "services_tradingcalculationservice_tradingcalculationservice_recalculatetradefromorders",
-      "community": 252,
+      "community": 116,
       "norm_label": ".recalculatetradefromorders()"
+    },
+    {
+      "label": "LivePnlService.php",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L1",
+      "id": "backend_app_services_livepnlservice_php",
+      "community": 74,
+      "norm_label": "livepnlservice.php"
+    },
+    {
+      "label": "LivePnlService",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L14",
+      "id": "services_livepnlservice_livepnlservice",
+      "community": 74,
+      "norm_label": "livepnlservice"
+    },
+    {
+      "label": ".__construct()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L16",
+      "id": "services_livepnlservice_livepnlservice_construct",
+      "community": 74,
+      "norm_label": ".__construct()"
+    },
+    {
+      "label": ".getLivePnlForTrades()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L24",
+      "id": "services_livepnlservice_livepnlservice_getlivepnlfortrades",
+      "community": 74,
+      "norm_label": ".getlivepnlfortrades()"
+    },
+    {
+      "label": ".resolveViaZerodhaKite()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L129",
+      "id": "services_livepnlservice_livepnlservice_resolveviazerodhakite",
+      "community": 74,
+      "norm_label": ".resolveviazerodhakite()"
+    },
+    {
+      "label": ".findBestKitePositionMatch()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L275",
+      "id": "services_livepnlservice_livepnlservice_findbestkitepositionmatch",
+      "community": 74,
+      "norm_label": ".findbestkitepositionmatch()"
+    },
+    {
+      "label": ".resolveViaOptionChain()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L304",
+      "id": "services_livepnlservice_livepnlservice_resolveviaoptionchain",
+      "community": 74,
+      "norm_label": ".resolveviaoptionchain()"
+    },
+    {
+      "label": ".computeTradeLiveMetrics()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L386",
+      "id": "services_livepnlservice_livepnlservice_computetradelivemetrics",
+      "community": 74,
+      "norm_label": ".computetradelivemetrics()"
+    },
+    {
+      "label": ".extractExpiryFromKiteSymbol()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L461",
+      "id": "services_livepnlservice_livepnlservice_extractexpiryfromkitesymbol",
+      "community": 74,
+      "norm_label": ".extractexpiryfromkitesymbol()"
+    },
+    {
+      "label": ".normalizeIndexName()",
+      "file_type": "code",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L483",
+      "id": "services_livepnlservice_livepnlservice_normalizeindexname",
+      "community": 74,
+      "norm_label": ".normalizeindexname()"
     },
     {
       "label": "sanctum.php",
@@ -13288,6 +13423,42 @@
       "norm_label": ".test_calendar_month_wise_and_year_wise_views()"
     },
     {
+      "label": ".test_live_pnl_fetches_ltp_and_computes_realtime_mtm_and_net_pnl()",
+      "file_type": "code",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L390",
+      "id": "feature_tradeapitest_tradeapitest_test_live_pnl_fetches_ltp_and_computes_realtime_mtm_and_net_pnl",
+      "community": 142,
+      "norm_label": ".test_live_pnl_fetches_ltp_and_computes_realtime_mtm_and_net_pnl()"
+    },
+    {
+      "label": ".test_live_pnl_prefers_zerodha_kite_when_authenticated()",
+      "file_type": "code",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L530",
+      "id": "feature_tradeapitest_tradeapitest_test_live_pnl_prefers_zerodha_kite_when_authenticated",
+      "community": 142,
+      "norm_label": ".test_live_pnl_prefers_zerodha_kite_when_authenticated()"
+    },
+    {
+      "label": ".test_live_pnl_rejects_simulated_black_scholes_fallback()",
+      "file_type": "code",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L616",
+      "id": "feature_tradeapitest_tradeapitest_test_live_pnl_rejects_simulated_black_scholes_fallback",
+      "community": 142,
+      "norm_label": ".test_live_pnl_rejects_simulated_black_scholes_fallback()"
+    },
+    {
+      "label": ".test_live_pnl_caches_kite_quote_403_and_parses_weekly_symbol_expiry()",
+      "file_type": "code",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L679",
+      "id": "feature_tradeapitest_tradeapitest_test_live_pnl_caches_kite_quote_403_and_parses_weekly_symbol_expiry",
+      "community": 142,
+      "norm_label": ".test_live_pnl_caches_kite_quote_403_and_parses_weekly_symbol_expiry()"
+    },
+    {
       "label": "index.php",
       "file_type": "code",
       "source_file": "backend/public/index.php",
@@ -13491,7 +13662,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L1",
       "id": "scripts_zerodha_redirect_js",
-      "community": 247,
+      "community": 74,
       "norm_label": "zerodha_redirect.js"
     },
     {
@@ -13500,7 +13671,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L2",
       "id": "scripts_zerodha_redirect_http",
-      "community": 247,
+      "community": 74,
       "norm_label": "http"
     },
     {
@@ -13509,7 +13680,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L3",
       "id": "scripts_zerodha_redirect_fs",
-      "community": 247,
+      "community": 74,
       "norm_label": "fs"
     },
     {
@@ -13518,7 +13689,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L4",
       "id": "scripts_zerodha_redirect_path",
-      "community": 247,
+      "community": 74,
       "norm_label": "path"
     },
     {
@@ -13527,7 +13698,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L8",
       "id": "scripts_zerodha_redirect_origin_file",
-      "community": 247,
+      "community": 74,
       "norm_label": "origin_file"
     },
     {
@@ -13536,7 +13707,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L12",
       "id": "scripts_zerodha_redirect_getsavedorigin",
-      "community": 247,
+      "community": 74,
       "norm_label": "getsavedorigin()"
     },
     {
@@ -13545,7 +13716,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L26",
       "id": "scripts_zerodha_redirect_saveorigin",
-      "community": 247,
+      "community": 74,
       "norm_label": "saveorigin()"
     },
     {
@@ -13554,7 +13725,7 @@
       "source_file": "scripts/zerodha_redirect.js",
       "source_location": "L40",
       "id": "scripts_zerodha_redirect_server",
-      "community": 247,
+      "community": 74,
       "norm_label": "server"
     },
     {
@@ -18512,7 +18683,7 @@
       "file_type": "code",
       "source_file": "frontend/src/components/strategy-builder/OptionChainModal.jsx",
       "source_location": "L14",
-      "community": 37,
+      "community": 43,
       "norm_label": "optionchainmodal()",
       "id": "strategy_builder_optionchainmodal_optionchainmodal"
     },
@@ -18521,7 +18692,7 @@
       "file_type": "code",
       "source_file": "zerodha_redirect.js",
       "source_location": "L1",
-      "community": 247,
+      "community": 74,
       "norm_label": "zerodha_redirect.js",
       "id": "zerodha_redirect_js"
     },
@@ -20708,7 +20879,7 @@
       "file_type": "code",
       "source_file": "frontend/src/api/client.js",
       "source_location": "L3",
-      "community": 47,
+      "community": 43,
       "norm_label": "getbaseurl()",
       "id": "api_client_getbaseurl"
     },
@@ -20726,7 +20897,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/StrategyAnalysisViewModel.swift",
       "source_location": "L5",
-      "community": 101,
+      "community": 29,
       "norm_label": "strategysortcriteria",
       "id": "viewmodels_strategyanalysisviewmodel_strategysortcriteria"
     },
@@ -20735,7 +20906,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/StrategyAnalysisViewModel.swift",
       "source_location": "L6",
-      "community": 101,
+      "community": 29,
       "norm_label": "pnl",
       "id": "viewmodels_strategyanalysisviewmodel_strategysortcriteria_pnl"
     },
@@ -20744,7 +20915,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/StrategyAnalysisViewModel.swift",
       "source_location": "L7",
-      "community": 101,
+      "community": 29,
       "norm_label": "winrate",
       "id": "viewmodels_strategyanalysisviewmodel_strategysortcriteria_winrate"
     },
@@ -20753,7 +20924,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/StrategyAnalysisViewModel.swift",
       "source_location": "L8",
-      "community": 101,
+      "community": 29,
       "norm_label": "totaltrades",
       "id": "viewmodels_strategyanalysisviewmodel_strategysortcriteria_totaltrades"
     },
@@ -20834,7 +21005,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CapitalManagementViewModel.swift",
       "source_location": "L44",
-      "community": 143,
+      "community": 119,
       "norm_label": ".openaddtransactionsheet()",
       "id": "viewmodels_capitalmanagementviewmodel_capitalmanagementviewmodel_openaddtransactionsheet"
     },
@@ -20843,7 +21014,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CapitalManagementViewModel.swift",
       "source_location": "L52",
-      "community": 143,
+      "community": 119,
       "norm_label": ".addtransaction()",
       "id": "viewmodels_capitalmanagementviewmodel_capitalmanagementviewmodel_addtransaction"
     },
@@ -20852,7 +21023,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/CapitalManagementViewModel.swift",
       "source_location": "L86",
-      "community": 143,
+      "community": 119,
       "norm_label": ".deletetransaction()",
       "id": "viewmodels_capitalmanagementviewmodel_capitalmanagementviewmodel_deletetransaction"
     },
@@ -20870,7 +21041,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L175",
-      "community": 38,
+      "community": 72,
       "norm_label": ".scriptlistitem()",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_scriptlistitem"
     },
@@ -20879,7 +21050,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L228",
-      "community": 38,
+      "community": 72,
       "norm_label": ".rightcodepane()",
       "id": "tools_pinescriptmanagerview_pinescriptmanagerview_rightcodepane"
     },
@@ -20888,7 +21059,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Tools/PineScriptManagerView.swift",
       "source_location": "L333",
-      "community": 38,
+      "community": 69,
       "norm_label": "pinescripteditorsheet",
       "id": "tools_pinescriptmanagerview_pinescripteditorsheet"
     },
@@ -20978,7 +21149,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Capital/CapitalManagementView.swift",
       "source_location": "L365",
-      "community": 69,
+      "community": 140,
       "norm_label": "addtransactionsheet",
       "id": "capital_capitalmanagementview_addtransactionsheet"
     },
@@ -21095,7 +21266,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/ViewModels/TradesViewModel.swift",
       "source_location": "L86",
-      "community": 251,
+      "community": 106,
       "norm_label": ".togglesort()",
       "id": "viewmodels_tradesviewmodel_tradesviewmodel_togglesort"
     },
@@ -21194,7 +21365,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L187",
-      "community": 140,
+      "community": 72,
       "norm_label": ".kpicard()",
       "id": "analytics_equitycurveview_equitycurveview_kpicard"
     },
@@ -21203,7 +21374,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L436",
-      "community": 140,
+      "community": 72,
       "norm_label": ".formatcurrency()",
       "id": "analytics_equitycurveview_equitycurveview_formatcurrency"
     },
@@ -21212,7 +21383,7 @@
       "file_type": "code",
       "source_file": "macos/OptionJournal/OptionJournal/Views/Analytics/EquityCurveView.swift",
       "source_location": "L444",
-      "community": 140,
+      "community": 72,
       "norm_label": ".formatcompactcurrency()",
       "id": "analytics_equitycurveview_equitycurveview_formatcompactcurrency"
     },
@@ -21782,7 +21953,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 2,
+      "community": 24,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": "dropdownoption",
@@ -21925,7 +22096,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "norm_label": "dropdownoptioncontroller",
@@ -22042,7 +22213,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController",
       "file_type": "code",
       "norm_label": "modulevisibilitycontroller",
@@ -22081,7 +22252,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 250,
       "community_name": "AuthController",
       "file_type": "code",
       "norm_label": "authcontroller",
@@ -22107,7 +22278,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 12,
+      "community": 65,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "norm_label": "exportcontroller",
@@ -22198,7 +22369,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": "tradecontroller",
@@ -22211,7 +22382,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": "trade",
@@ -22943,7 +23114,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
+      "community": 93,
       "community_name": "Illuminate\\Database\\Schema\\Blueprint",
       "file_type": "code",
       "metadata": {
@@ -22994,7 +23165,7 @@
       "label": "{closure#2}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
+      "community": 93,
       "community_name": "Illuminate\\Database\\Schema\\Blueprint",
       "file_type": "code",
       "metadata": {
@@ -23024,7 +23195,7 @@
       "label": "{closure#3}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
+      "community": 93,
       "community_name": "Illuminate\\Database\\Schema\\Blueprint",
       "file_type": "code",
       "metadata": {
@@ -23075,7 +23246,7 @@
       "label": "down()",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
+      "community": 93,
       "community_name": "Illuminate\\Database\\Schema\\Blueprint",
       "file_type": "code",
       "metadata": {
@@ -23098,7 +23269,7 @@
       "label": "up()",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
+      "community": 93,
       "community_name": "Illuminate\\Database\\Schema\\Blueprint",
       "file_type": "code",
       "metadata": {
@@ -23504,7 +23675,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -23546,7 +23717,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -23595,7 +23766,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -23637,7 +23808,7 @@
       "label": ".updateLimits()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -23679,7 +23850,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -23702,7 +23873,7 @@
       "label": ".store()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -23807,7 +23978,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 12,
       "community_name": "JournalController.php",
       "file_type": "code",
       "norm_label": "{closure#1}()",
@@ -23819,7 +23990,7 @@
       "label": "{closure#2}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 12,
       "community_name": "JournalController.php",
       "file_type": "code",
       "norm_label": "{closure#2}()",
@@ -23831,7 +24002,7 @@
       "label": "{closure#3}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 12,
       "community_name": "JournalController.php",
       "file_type": "code",
       "norm_label": "{closure#3}()",
@@ -23843,7 +24014,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "JournalController.php",
       "file_type": "code",
       "metadata": {
@@ -23917,7 +24088,7 @@
       "label": ".update()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "JournalController.php",
       "file_type": "code",
       "metadata": {
@@ -24250,7 +24421,7 @@
       "label": "cleanNumber()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "cleannumber()",
@@ -24262,7 +24433,7 @@
       "label": "downloadCustomSampleTemplate()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "downloadcustomsampletemplate()",
@@ -24274,7 +24445,7 @@
       "label": "formatExcelDate()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "formatexceldate()",
@@ -24286,7 +24457,7 @@
       "label": "parseCustomRows()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "parsecustomrows()",
@@ -24298,7 +24469,7 @@
       "label": "parseKotakNeoRows()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "parsekotakneorows()",
@@ -24310,7 +24481,7 @@
       "label": "parseKotakNeoScript()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "parsekotakneoscript()",
@@ -24322,7 +24493,7 @@
       "label": "parseTradesSpreadsheet()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "parsetradesspreadsheet()",
@@ -24334,7 +24505,7 @@
       "label": "parseZerodhaRows()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "parsezerodharows()",
@@ -24346,7 +24517,7 @@
       "label": "parseZerodhaSymbol()",
       "_callable": true,
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "parsezerodhasymbol()",
@@ -24358,7 +24529,7 @@
       "label": ".destroy()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 12,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "metadata": {
@@ -24429,7 +24600,7 @@
       "label": ".casts()",
       "_callable": true,
       "_origin": "ast",
-      "community": 2,
+      "community": 24,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": ".casts()",
@@ -24441,7 +24612,7 @@
       "label": ".user()",
       "_callable": true,
       "_origin": "ast",
-      "community": 2,
+      "community": 24,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": ".user()",
@@ -24525,7 +24696,7 @@
       "label": ".tradingAccount()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 2,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": ".tradingaccount()",
@@ -24537,7 +24708,7 @@
       "label": ".user()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 2,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": ".user()",
@@ -25534,7 +25705,7 @@
       "label": ".destroyTransaction()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 2,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25654,7 +25825,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 17,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "norm_label": "{closure#1}()",
@@ -25666,7 +25837,7 @@
       "label": ".bulkStatus()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25696,7 +25867,7 @@
       "label": ".destroy()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25719,7 +25890,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25770,7 +25941,7 @@
       "label": ".reset()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25807,7 +25978,7 @@
       "label": ".store()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25844,7 +26015,7 @@
       "label": ".toggleStatus()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25881,7 +26052,7 @@
       "label": ".update()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "metadata": {
@@ -25911,7 +26082,7 @@
       "label": ".getDefaultOptions()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "norm_label": ".getdefaultoptions()",
@@ -25923,7 +26094,7 @@
       "label": ".seedDefaultsForUser()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "norm_label": ".seeddefaultsforuser()",
@@ -26089,7 +26260,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 2,
+      "community": 10,
       "community_name": "Illuminate\\Http\\JsonResponse",
       "file_type": "code",
       "norm_label": "{closure#1}()",
@@ -26101,7 +26272,7 @@
       "label": "{closure#2}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 2,
+      "community": 10,
       "community_name": "Illuminate\\Http\\JsonResponse",
       "file_type": "code",
       "norm_label": "{closure#2}()",
@@ -26382,7 +26553,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "norm_label": "{closure#1}()",
@@ -26394,7 +26565,7 @@
       "label": "{closure#2}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "norm_label": "{closure#2}()",
@@ -26406,7 +26577,7 @@
       "label": ".seedDefaultsForUser()",
       "_callable": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "norm_label": ".seeddefaultsforuser()",
@@ -26418,7 +26589,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 257,
+      "community": 129,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "metadata": {
@@ -26476,7 +26647,7 @@
       "label": "down()",
       "_callable": true,
       "_origin": "ast",
-      "community": 257,
+      "community": 129,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "metadata": {
@@ -26499,7 +26670,7 @@
       "label": "up()",
       "_callable": true,
       "_origin": "ast",
-      "community": 257,
+      "community": 129,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "metadata": {
@@ -26624,7 +26795,7 @@
       "label": ".batchUpdate()",
       "_callable": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController",
       "file_type": "code",
       "metadata": {
@@ -26661,7 +26832,7 @@
       "label": ".index()",
       "_callable": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController",
       "file_type": "code",
       "metadata": {
@@ -26684,7 +26855,7 @@
       "label": ".reset()",
       "_callable": true,
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController",
       "file_type": "code",
       "metadata": {
@@ -26714,7 +26885,7 @@
       "label": ".update()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 73,
       "community_name": "ModuleVisibilityController",
       "file_type": "code",
       "metadata": {
@@ -26926,7 +27097,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "Illuminate\\Database\\Migrations\\Migration",
       "file_type": "code",
       "metadata": {
@@ -26991,7 +27162,7 @@
       "label": "down()",
       "_callable": true,
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "Illuminate\\Database\\Migrations\\Migration",
       "file_type": "code",
       "metadata": {
@@ -27014,7 +27185,7 @@
       "label": "up()",
       "_callable": true,
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "Illuminate\\Database\\Migrations\\Migration",
       "file_type": "code",
       "metadata": {
@@ -27061,7 +27232,7 @@
       "label": ".changePassword()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 250,
       "community_name": "AuthController",
       "file_type": "code",
       "metadata": {
@@ -27098,7 +27269,7 @@
       "label": ".logout()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 250,
       "community_name": "AuthController",
       "file_type": "code",
       "norm_label": ".logout()",
@@ -27110,7 +27281,7 @@
       "label": ".updateProfile()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 250,
       "community_name": "AuthController",
       "file_type": "code",
       "norm_label": ".updateprofile()",
@@ -27122,7 +27293,7 @@
       "label": ".user()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 250,
       "community_name": "AuthController",
       "file_type": "code",
       "norm_label": ".user()",
@@ -27268,7 +27439,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 218,
+      "community": 245,
       "community_name": "Illuminate\\Support\\Facades\\Schema",
       "file_type": "code",
       "metadata": {
@@ -27347,7 +27518,7 @@
       "label": "down()",
       "_callable": true,
       "_origin": "ast",
-      "community": 218,
+      "community": 245,
       "community_name": "Illuminate\\Support\\Facades\\Schema",
       "file_type": "code",
       "metadata": {
@@ -27370,7 +27541,7 @@
       "label": "up()",
       "_callable": true,
       "_origin": "ast",
-      "community": 218,
+      "community": 245,
       "community_name": "Illuminate\\Support\\Facades\\Schema",
       "file_type": "code",
       "metadata": {
@@ -27510,7 +27681,7 @@
       "label": ".backup()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 65,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -27533,7 +27704,7 @@
       "label": ".__construct()",
       "_callable": true,
       "_origin": "ast",
-      "community": 12,
+      "community": 65,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "norm_label": ".__construct()",
@@ -27656,7 +27827,7 @@
       "label": ".restore()",
       "_callable": true,
       "_origin": "ast",
-      "community": 17,
+      "community": 65,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -27730,7 +27901,7 @@
       "label": "{closure#3}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "norm_label": "{closure#3}()",
@@ -27742,7 +27913,7 @@
       "label": ".journal()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "norm_label": ".journal()",
@@ -27994,7 +28165,7 @@
       "label": ".exportPdf()",
       "_callable": true,
       "_origin": "ast",
-      "community": 12,
+      "community": 65,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "metadata": {
@@ -28922,7 +29093,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 217,
+      "community": 162,
       "community_name": "2026_10_30_160000_create_user_module_visibilities_table.php",
       "file_type": "code",
       "metadata": {
@@ -28994,7 +29165,7 @@
       "label": "down()",
       "_callable": true,
       "_origin": "ast",
-      "community": 217,
+      "community": 162,
       "community_name": "2026_10_30_160000_create_user_module_visibilities_table.php",
       "file_type": "code",
       "metadata": {
@@ -29017,7 +29188,7 @@
       "label": "up()",
       "_callable": true,
       "_origin": "ast",
-      "community": 217,
+      "community": 162,
       "community_name": "2026_10_30_160000_create_user_module_visibilities_table.php",
       "file_type": "code",
       "metadata": {
@@ -29047,7 +29218,7 @@
       "label": "{closure#1}()",
       "_callable": true,
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "2026_10_31_180000_create_pine_scripts_table.php",
       "file_type": "code",
       "metadata": {
@@ -29126,7 +29297,7 @@
       "label": "down()",
       "_callable": true,
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "2026_10_31_180000_create_pine_scripts_table.php",
       "file_type": "code",
       "metadata": {
@@ -29149,7 +29320,7 @@
       "label": "up()",
       "_callable": true,
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "2026_10_31_180000_create_pine_scripts_table.php",
       "file_type": "code",
       "metadata": {
@@ -29184,7 +29355,7 @@
       "label": ".calculate()",
       "_callable": true,
       "_origin": "ast",
-      "community": 55,
+      "community": 17,
       "community_name": "TradingCalculationService",
       "file_type": "code",
       "norm_label": ".calculate()",
@@ -29298,7 +29469,7 @@
       "label": ".authorizeTrade()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": ".authorizetrade()",
@@ -29405,7 +29576,7 @@
       "label": ".deleteScreenshot()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29435,7 +29606,7 @@
       "label": ".deleteSingleScreenshot()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29465,7 +29636,7 @@
       "label": ".destroy()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29495,7 +29666,7 @@
       "label": ".duplicate()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29599,7 +29770,7 @@
       "label": ".show()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29622,7 +29793,7 @@
       "label": ".store()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29680,7 +29851,7 @@
       "label": ".update()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29759,7 +29930,7 @@
       "label": ".uploadScreenshot()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": ".uploadscreenshot()",
@@ -29771,7 +29942,7 @@
       "label": ".uploadScreenshots()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -29822,7 +29993,7 @@
       "label": ".casts()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": ".casts()",
@@ -29834,7 +30005,7 @@
       "label": ".getScreenshotsListAttribute()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": ".getscreenshotslistattribute()",
@@ -29846,7 +30017,7 @@
       "label": ".getScreenshotUrlAttribute()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": ".getscreenshoturlattribute()",
@@ -29858,7 +30029,7 @@
       "label": ".screenshots()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": ".screenshots()",
@@ -29870,7 +30041,7 @@
       "label": ".serializeDate()",
       "_callable": true,
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "metadata": {
@@ -30597,7 +30768,7 @@
     {
       "label": "0001_01_01_000000_create_users_table.php",
       "_origin": "ast",
-      "community": 1,
+      "community": 93,
       "community_name": "Illuminate\\Database\\Schema\\Blueprint",
       "file_type": "code",
       "norm_label": "0001_01_01_000000_create_users_table.php",
@@ -30880,7 +31051,7 @@
     {
       "label": "StrategyController.php",
       "_origin": "ast",
-      "community": 12,
+      "community": 17,
       "community_name": "TradingAnalyticsService",
       "file_type": "code",
       "norm_label": "strategycontroller.php",
@@ -30994,7 +31165,7 @@
     {
       "label": "backend/vite.config.js",
       "_origin": "ast",
-      "community": 119,
+      "community": 92,
       "community_name": "backend/package.json",
       "file_type": "code",
       "norm_label": "backend/vite.config.js",
@@ -31005,7 +31176,7 @@
     {
       "label": "frontend/vite.config.js",
       "_origin": "ast",
-      "community": 119,
+      "community": 92,
       "community_name": "backend/package.json",
       "file_type": "code",
       "norm_label": "frontend/vite.config.js",
@@ -31071,7 +31242,7 @@
     {
       "label": "laravel-vite-plugin",
       "_origin": "ast",
-      "community": 119,
+      "community": 92,
       "community_name": "backend/package.json",
       "file_type": "concept",
       "norm_label": "laravel-vite-plugin",
@@ -31249,7 +31420,7 @@
     {
       "label": "JournalController.php",
       "_origin": "ast",
-      "community": 3,
+      "community": 12,
       "community_name": "JournalController.php",
       "file_type": "code",
       "norm_label": "journalcontroller.php",
@@ -31271,7 +31442,7 @@
     {
       "label": "Carbon\\Carbon",
       "_origin": "ast",
-      "community": 3,
+      "community": 12,
       "community_name": "JournalController.php",
       "file_type": "code",
       "norm_label": "carbon\\carbon",
@@ -31496,7 +31667,7 @@
     {
       "label": "bulkTradeParser.js",
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "bulktradeparser.js",
@@ -31507,7 +31678,7 @@
     {
       "label": "BROKER_OPTIONS",
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "broker_options",
@@ -31518,7 +31689,7 @@
     {
       "label": "DEFAULT_LOT_SIZES",
       "_origin": "ast",
-      "community": 73,
+      "community": 0,
       "community_name": "bulkTradeParser.js",
       "file_type": "code",
       "norm_label": "default_lot_sizes",
@@ -31529,7 +31700,7 @@
     {
       "label": "DropdownOptionController.php",
       "_origin": "ast",
-      "community": 17,
+      "community": 24,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": "dropdownoptioncontroller.php",
@@ -31727,7 +31898,7 @@
     {
       "label": "Illuminate\\Database\\Eloquent\\SoftDeletes",
       "_origin": "ast",
-      "community": 15,
+      "community": 2,
       "community_name": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
       "file_type": "code",
       "norm_label": "illuminate\\database\\eloquent\\softdeletes",
@@ -31985,7 +32156,7 @@
     {
       "label": "AuthController.php",
       "_origin": "ast",
-      "community": 2,
+      "community": 250,
       "community_name": "UserFactory.php",
       "file_type": "code",
       "norm_label": "authcontroller.php",
@@ -32051,7 +32222,7 @@
     {
       "label": "Illuminate\\Support\\Facades\\Hash",
       "_origin": "ast",
-      "community": 2,
+      "community": 250,
       "community_name": "UserFactory.php",
       "file_type": "code",
       "norm_label": "illuminate\\support\\facades\\hash",
@@ -32073,7 +32244,7 @@
     {
       "label": "Illuminate\\Validation\\ValidationException",
       "_origin": "ast",
-      "community": 2,
+      "community": 250,
       "community_name": "UserFactory.php",
       "file_type": "code",
       "norm_label": "illuminate\\validation\\validationexception",
@@ -32128,7 +32299,7 @@
     {
       "label": "CapitalController.php",
       "_origin": "ast",
-      "community": 3,
+      "community": 17,
       "community_name": "DropdownOptionController",
       "file_type": "code",
       "norm_label": "capitalcontroller.php",
@@ -32216,7 +32387,7 @@
     {
       "label": "LotSizeController.php",
       "_origin": "ast",
-      "community": 2,
+      "community": 10,
       "community_name": "Illuminate\\Http\\JsonResponse",
       "file_type": "code",
       "norm_label": "lotsizecontroller.php",
@@ -32319,7 +32490,7 @@
     {
       "label": "ModuleVisibilityController.php",
       "_origin": "ast",
-      "community": 10,
+      "community": 73,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "norm_label": "modulevisibilitycontroller.php",
@@ -32330,7 +32501,7 @@
     {
       "label": "2026_10_30_150000_create_trade_screenshots_table.php",
       "_origin": "ast",
-      "community": 257,
+      "community": 129,
       "community_name": "ModuleVisibilityController.php",
       "file_type": "code",
       "norm_label": "2026_10_30_150000_create_trade_screenshots_table.php",
@@ -32537,7 +32708,7 @@
     {
       "label": "2026_10_30_130000_create_index_lot_sizes_table.php",
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "Illuminate\\Database\\Migrations\\Migration",
       "file_type": "code",
       "norm_label": "2026_10_30_130000_create_index_lot_sizes_table.php",
@@ -33177,7 +33348,7 @@
     {
       "label": "2026_10_31_023000_create_dropdown_options_table.php",
       "_origin": "ast",
-      "community": 218,
+      "community": 245,
       "community_name": "Illuminate\\Support\\Facades\\Schema",
       "file_type": "code",
       "norm_label": "2026_10_31_023000_create_dropdown_options_table.php",
@@ -33188,7 +33359,7 @@
     {
       "label": "Illuminate\\Support\\Facades\\Schema",
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "Illuminate\\Support\\Facades\\Schema",
       "file_type": "code",
       "norm_label": "illuminate\\support\\facades\\schema",
@@ -33834,7 +34005,7 @@
     {
       "label": "axios",
       "_origin": "ast",
-      "community": 24,
+      "community": 15,
       "community_name": "frontend/package.json",
       "file_type": "concept",
       "norm_label": "axios",
@@ -33845,7 +34016,7 @@
     {
       "label": "clsx",
       "_origin": "ast",
-      "community": 24,
+      "community": 15,
       "community_name": "frontend/package.json",
       "file_type": "concept",
       "norm_label": "clsx",
@@ -33856,7 +34027,7 @@
     {
       "label": "date-fns",
       "_origin": "ast",
-      "community": 24,
+      "community": 15,
       "community_name": "frontend/package.json",
       "file_type": "concept",
       "norm_label": "date-fns",
@@ -33867,7 +34038,7 @@
     {
       "label": "react-dom",
       "_origin": "ast",
-      "community": 24,
+      "community": 15,
       "community_name": "frontend/package.json",
       "file_type": "concept",
       "norm_label": "react-dom",
@@ -33878,7 +34049,7 @@
     {
       "label": "tailwind-merge",
       "_origin": "ast",
-      "community": 24,
+      "community": 15,
       "community_name": "frontend/package.json",
       "file_type": "concept",
       "norm_label": "tailwind-merge",
@@ -33911,7 +34082,7 @@
     {
       "label": "@vitejs/plugin-react",
       "_origin": "ast",
-      "community": 119,
+      "community": 92,
       "community_name": "frontend/package.json",
       "file_type": "concept",
       "norm_label": "@vitejs/plugin-react",
@@ -33966,7 +34137,7 @@
     {
       "label": "2026_10_30_160000_create_user_module_visibilities_table.php",
       "_origin": "ast",
-      "community": 217,
+      "community": 162,
       "community_name": "2026_10_30_160000_create_user_module_visibilities_table.php",
       "file_type": "code",
       "norm_label": "2026_10_30_160000_create_user_module_visibilities_table.php",
@@ -33977,7 +34148,7 @@
     {
       "label": "2026_10_31_180000_create_pine_scripts_table.php",
       "_origin": "ast",
-      "community": 245,
+      "community": 163,
       "community_name": "2026_10_31_180000_create_pine_scripts_table.php",
       "file_type": "code",
       "norm_label": "2026_10_31_180000_create_pine_scripts_table.php",
@@ -34056,7 +34227,7 @@
     {
       "label": "3. Backend Development Standards (Laravel 12 / PHP 8.3+)",
       "_origin": "ast",
-      "community": 113,
+      "community": 55,
       "community_name": "TradingCalculationService",
       "file_type": "document",
       "node_kind": "heading",
@@ -34152,7 +34323,7 @@
     {
       "label": "DateTimeInterface",
       "_origin": "ast",
-      "community": 15,
+      "community": 17,
       "community_name": "Trade",
       "file_type": "code",
       "norm_label": "datetimeinterface",
@@ -34173,7 +34344,7 @@
     },
     {
       "label": "ref_tailwindcss_vite",
-      "community": 119,
+      "community": 92,
       "community_name": "backend/package.json",
       "external": true,
       "file_type": "concept",
@@ -34184,7 +34355,7 @@
     },
     {
       "label": "ref_vite",
-      "community": 119,
+      "community": 92,
       "community_name": "backend/package.json",
       "external": true,
       "file_type": "concept",
@@ -55094,6 +55265,93 @@
       "target": "hooks_useescapekey_useescapekey"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/hooks/useLivePnl.js",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_hooks_uselivepnl_js",
+      "target": "frontend_src_api_client_js"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/hooks/useLivePnl.js",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_hooks_uselivepnl_js",
+      "target": "hooks_uselivepnl_uselivepnl"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/AllTrades.jsx",
+      "source_location": "L58",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_pages_alltrades_jsx",
+      "target": "frontend_src_hooks_uselivepnl_js"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/Dashboard.jsx",
+      "source_location": "L37",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_pages_dashboard_jsx",
+      "target": "frontend_src_hooks_uselivepnl_js"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/AllTrades.jsx",
+      "source_location": "L58",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_pages_alltrades_jsx",
+      "target": "hooks_uselivepnl_uselivepnl"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/Dashboard.jsx",
+      "source_location": "L37",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_pages_dashboard_jsx",
+      "target": "hooks_uselivepnl_uselivepnl"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "frontend/src/pages/AllTrades.jsx",
+      "source_location": "L178",
+      "weight": 1.0,
+      "source": "pages_alltrades_alltrades",
+      "target": "hooks_uselivepnl_uselivepnl"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "frontend/src/pages/Dashboard.jsx",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "pages_dashboard_dashboard",
+      "target": "hooks_uselivepnl_uselivepnl"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/hooks/useEscapeKey.js",
@@ -56851,6 +57109,17 @@
       "source_location": "L678",
       "weight": 1.0,
       "source": "services_zerodhakiteservice_zerodhakiteservice_exchangeandsavetoken",
+      "target": "backend_composer_config"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L136",
+      "weight": 1.0,
+      "source": "services_livepnlservice_livepnlservice_resolveviazerodhakite",
       "target": "backend_composer_config"
     },
     {
@@ -60026,6 +60295,26 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
+      "source_location": "L30",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "api_tradecontroller_tradecontroller",
+      "target": "api_tradecontroller_tradecontroller_buildfilteredtradesquery"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
+      "source_location": "L101",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "api_tradecontroller_tradecontroller",
+      "target": "api_tradecontroller_tradecontroller_livepnl"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
       "source_location": "L23",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60251,6 +60540,28 @@
       "confidence_score": 1.0,
       "source": "api_tradecontroller_tradecontroller",
       "target": "api_tradecontroller_tradecontroller_importscreenshotorders"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
+      "source_location": "L104",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "api_tradecontroller_tradecontroller_livepnl",
+      "target": "api_tradecontroller_tradecontroller_buildfilteredtradesquery"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Http/Controllers/Api/TradeController.php",
+      "source_location": "L126",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "api_tradecontroller_tradecontroller_index",
+      "target": "api_tradecontroller_tradecontroller_buildfilteredtradesquery"
     },
     {
       "relation": "calls",
@@ -61478,6 +61789,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "backend/app/Services/OptionChainService.php",
+      "source_location": "L315",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_optionchainservice_optionchainservice",
+      "target": "services_optionchainservice_optionchainservice_resolvepythonbinary"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/OptionChainService.php",
       "source_location": "L259",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -61585,6 +61906,17 @@
       "confidence_score": 1.0,
       "source": "services_optionchainservice_optionchainservice_getatmstrikes",
       "target": "services_optionchainservice_optionchainservice_generateupcomingexpiries"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/OptionChainService.php",
+      "source_location": "L110",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_optionchainservice_optionchainservice_getoptionchain",
+      "target": "services_optionchainservice_optionchainservice_resolvepythonbinary"
     },
     {
       "relation": "calls",
@@ -62500,9 +62832,9 @@
       "source_file": "backend/app/Services/TradingAnalyticsService.php",
       "source_location": "L853",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_tradinganalyticsservice_tradinganalyticsservice_gettradingcalendar",
-      "target": "services_tradinganalyticsservice_tradinganalyticsservice_getavailableyearsforaccount",
-      "confidence_score": 1.0
+      "target": "services_tradinganalyticsservice_tradinganalyticsservice_getavailableyearsforaccount"
     },
     {
       "relation": "calls",
@@ -62641,6 +62973,195 @@
       "confidence_score": 1.0,
       "source": "services_tradingcalculationservice_tradingcalculationservice_recalculatetradefromorders",
       "target": "services_tradingcalculationservice_tradingcalculationservice_estimatesingleordercharges"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "backend_app_services_livepnlservice_php",
+      "target": "services_livepnlservice_livepnlservice"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_construct"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_getlivepnlfortrades"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L129",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_resolveviazerodhakite"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L262",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_findbestkitepositionmatch"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L291",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_resolveviaoptionchain"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L366",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_computetradelivemetrics"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L456",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_extractexpiryfromkitesymbol"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L436",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice",
+      "target": "services_livepnlservice_livepnlservice_normalizeindexname"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_getlivepnlfortrades",
+      "target": "services_livepnlservice_livepnlservice_resolveviazerodhakite"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L80",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_getlivepnlfortrades",
+      "target": "services_livepnlservice_livepnlservice_resolveviaoptionchain"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L87",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_getlivepnlfortrades",
+      "target": "services_livepnlservice_livepnlservice_computetradelivemetrics"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L175",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_resolveviazerodhakite",
+      "target": "services_livepnlservice_livepnlservice_extractexpiryfromkitesymbol"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L223",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_resolveviazerodhakite",
+      "target": "services_livepnlservice_livepnlservice_normalizeindexname"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L228",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_resolveviazerodhakite",
+      "target": "services_livepnlservice_livepnlservice_findbestkitepositionmatch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L163",
+      "weight": 1.0,
+      "source": "services_livepnlservice_livepnlservice_resolveviazerodhakite",
+      "target": "scripts_zerodha_redirect_http"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L265",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_findbestkitepositionmatch",
+      "target": "services_livepnlservice_livepnlservice_normalizeindexname"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/app/Services/LivePnlService.php",
+      "source_location": "L293",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "services_livepnlservice_livepnlservice_resolveviaoptionchain",
+      "target": "services_livepnlservice_livepnlservice_normalizeindexname"
     },
     {
       "relation": "contains",
@@ -62991,6 +63512,46 @@
       "confidence_score": 1.0,
       "source": "feature_tradeapitest_tradeapitest",
       "target": "feature_tradeapitest_tradeapitest_test_calendar_month_wise_and_year_wise_views"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L390",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "feature_tradeapitest_tradeapitest",
+      "target": "feature_tradeapitest_tradeapitest_test_live_pnl_fetches_ltp_and_computes_realtime_mtm_and_net_pnl"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L528",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "feature_tradeapitest_tradeapitest",
+      "target": "feature_tradeapitest_tradeapitest_test_live_pnl_prefers_zerodha_kite_when_authenticated"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L614",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "feature_tradeapitest_tradeapitest",
+      "target": "feature_tradeapitest_tradeapitest_test_live_pnl_rejects_simulated_black_scholes_fallback"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/tests/Feature/TradeApiTest.php",
+      "source_location": "L677",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "feature_tradeapitest_tradeapitest",
+      "target": "feature_tradeapitest_tradeapitest_test_live_pnl_caches_kite_quote_403_and_parses_weekly_symbol_expiry"
     },
     {
       "relation": "imports",
@@ -93537,5 +94098,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "09461edbdee628663a86496795bde0988093bbbe"
+  "built_at_commit": "09f21e2ff092350101d8a6b9bf4aa30b79cab8a7"
 }

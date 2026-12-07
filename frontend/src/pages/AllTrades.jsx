@@ -34,6 +34,7 @@ import {
   Upload,
   Camera,
   Layers,
+  Activity,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -54,6 +55,7 @@ import { useBrokerage } from '../context/BrokerageContext';
 import { useDropdown } from '../context/DropdownContext';
 import { useTheme } from '../context/ThemeContext';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useLivePnl } from '../hooks/useLivePnl';
 import BulkImportModal from '../components/trades/BulkImportModal';
 import ImageOrderImportModal from '../components/trades/ImageOrderImportModal';
 import ExportModal from '../components/trades/ExportModal';
@@ -150,6 +152,49 @@ export default function AllTrades() {
   const [selectedTrade, setSelectedTrade] = useState(null);
   const [drawerTab, setDrawerTab] = useState('details'); // 'details' | 'charges' | 'journal'
   const selLegs = useMemo(() => getLegPrices(selectedTrade), [selectedTrade]);
+
+  // Live LTP & real-time MTM / Net P&L polling for OPEN and PARTIALLY_CLOSED trades
+  const liveFilterParams = useMemo(() => ({
+    filter: filter || 'this_month',
+    from_date: filter === 'custom' ? customFrom : (fromDate || undefined),
+    to_date: filter === 'custom' ? customTo : (toDate || undefined),
+    index_name: selectedIndex === 'ALL' ? undefined : selectedIndex,
+    trading_type: selectedTradingType === 'ALL' ? undefined : selectedTradingType,
+    option_type: selectedOption === 'ALL' ? undefined : selectedOption,
+    strategy_name: selectedStrategy === 'ALL' ? undefined : selectedStrategy,
+    status: statusFilter === 'ALL' ? undefined : statusFilter,
+    search: search || undefined,
+  }), [filter, fromDate, toDate, customFrom, customTo, selectedIndex, selectedTradingType, selectedOption, selectedStrategy, statusFilter, search]);
+
+  const {
+    livePositions,
+    liveSummary,
+    liveSource,
+    liveUpdatedAt,
+    liveLoading,
+    autoRefresh,
+    setAutoRefresh,
+    refreshLivePnl,
+  } = useLivePnl({
+    enabled: statusFilter !== 'CLOSED',
+    params: liveFilterParams,
+    autoRefreshMs: 5000,
+  });
+
+  const hasLiveMtm = (liveSummary?.resolved_count || 0) > 0;
+  const liveStats = useMemo(() => {
+    const netDelta = hasLiveMtm ? (liveSummary.net_pnl_delta || 0) : 0;
+    const gpDelta = hasLiveMtm ? (liveSummary.gross_profit_delta || 0) : 0;
+    const glDelta = hasLiveMtm ? (liveSummary.gross_loss_delta || 0) : 0;
+    return {
+      ...stats,
+      net_pnl: Math.round(((stats.net_pnl || 0) + netDelta) * 100) / 100,
+      gross_profit: Math.max(0, Math.round(((stats.gross_profit || 0) + gpDelta) * 100) / 100),
+      gross_loss: Math.max(0, Math.round(((stats.gross_loss || 0) + glDelta) * 100) / 100),
+    };
+  }, [stats, liveSummary, hasLiveMtm]);
+
+  const selectedLiveQuote = selectedTrade ? (livePositions[selectedTrade.id] || livePositions[String(selectedTrade.id)] || null) : null;
 
   // Total Investment & Exit Value for selected trade
   const tradeInvestment = useMemo(() => {
@@ -343,17 +388,20 @@ export default function AllTrades() {
     }
   }, [selectedRowIds.size]);
 
-  // Total Net P&L of currently selected trades
+  // Total Net P&L of currently selected trades (includes real-time live MTM for open/partial trades)
   const selectedTotalNetPnl = useMemo(() => {
     if (!selectedRowIds || selectedRowIds.size === 0) return 0;
     if (allPagesTotalNetPnl !== null && selectedRowIds.size >= pagination.total) {
-      return allPagesTotalNetPnl;
+      return Math.round((allPagesTotalNetPnl + (hasLiveMtm ? (liveSummary.net_pnl_delta || 0) : 0)) * 100) / 100;
     }
     let sum = 0;
     selectedRowIds.forEach((id) => {
       const t = knownTradesMap.get(id) || trades.find((x) => x.id === id);
       if (t) {
-        if (t.status === 'OPEN') {
+        const lq = livePositions[t.id] || livePositions[String(t.id)];
+        if ((t.status === 'OPEN' || t.status === 'PARTIALLY_CLOSED') && lq) {
+          sum += parseFloat(lq.live_net_pnl) || 0;
+        } else if (t.status === 'OPEN') {
           const net = parseFloat(t.net_pnl);
           if (!isNaN(net) && net !== 0) {
             sum += net;
@@ -366,7 +414,7 @@ export default function AllTrades() {
       }
     });
     return Math.round(sum * 100) / 100;
-  }, [selectedRowIds, knownTradesMap, trades, allPagesTotalNetPnl, pagination.total]);
+  }, [selectedRowIds, knownTradesMap, trades, allPagesTotalNetPnl, pagination.total, livePositions, liveSummary, hasLiveMtm]);
 
   // Total Investment of currently selected trades
   const selectedTotalInvestment = useMemo(() => {
@@ -1582,6 +1630,65 @@ export default function AllTrades() {
             View, edit, delete and analyze all your trading records
           </p>
         </div>
+
+        {/* Live LTP & MTM Control Strip */}
+        {(liveSummary?.open_count || 0) > 0 && statusFilter !== 'CLOSED' && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <div
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-sm ${
+                hasLiveMtm
+                  ? (liveSummary.total_unrealized_pnl || 0) >= 0
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 light:text-emerald-700'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-300 light:text-rose-700'
+                  : 'bg-[#121b2d] light:bg-slate-100 border-[#1e293b] light:border-slate-200 text-slate-300 light:text-slate-700'
+              }`}
+              title={
+                liveUpdatedAt
+                  ? `Last LTP update: ${new Date(liveUpdatedAt).toLocaleTimeString()}`
+                  : 'Live MTM unrealized P&L across open positions'
+              }
+            >
+              <span className={`w-2 h-2 rounded-full ${hasLiveMtm ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+              <Activity className="w-3.5 h-3.5 opacity-80" />
+              <span>
+                Live MTM:{' '}
+                <strong className="font-mono-numbers">
+                  {hasLiveMtm
+                    ? `${liveSummary.total_unrealized_pnl >= 0 ? '+' : ''}${formatINR(liveSummary.total_unrealized_pnl, true)}`
+                    : 'Fetching LTP...'}
+                </strong>
+              </span>
+              {liveSource && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/25 light:bg-white/70 text-slate-300 light:text-slate-700 font-medium">
+                  {liveSource === 'zerodha_kite' ? 'Zerodha Live' : 'NSE Live'}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAutoRefresh((v) => !v)}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                autoRefresh
+                  ? 'bg-blue-600/15 border-blue-500/40 text-blue-400'
+                  : 'bg-[#121b2d] light:bg-white border-[#1e293b] light:border-slate-200 text-slate-400 hover:text-white light:hover:text-slate-900'
+              }`}
+              title={autoRefresh ? 'Auto-refreshing LTP every 5s (Click to pause)' : 'Auto-refresh paused (Click to enable)'}
+            >
+              {autoRefresh ? 'Auto 5s' : 'Paused'}
+            </button>
+
+            <button
+              type="button"
+              onClick={refreshLivePnl}
+              disabled={liveLoading}
+              className="p-2 rounded-xl bg-[#121b2d] light:bg-white border border-[#1e293b] light:border-slate-200 text-slate-300 light:text-slate-700 hover:text-white light:hover:text-slate-900 hover:border-blue-500/40 transition-colors cursor-pointer disabled:opacity-50"
+              title="Refresh Live LTP now"
+            >
+              <RotateCw className={`w-3.5 h-3.5 ${liveLoading ? 'animate-spin text-blue-400' : ''}`} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 1. Main Statistics Cards (6 Horizontal Cards) */}
@@ -1607,11 +1714,16 @@ export default function AllTrades() {
         {/* Card 2: Net P&L */}
         <div className="p-4 rounded-2xl bg-[#121b2d] light:bg-white border border-[#1e293b] light:border-slate-200 shadow-sm space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-slate-400 font-medium">Net P&L</span>
+            <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
+              <span>Net P&L</span>
+              {hasLiveMtm && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title="Live real-time Net P&L" />
+              )}
+            </span>
             <div
               className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
                 stats.total_trades > 0
-                  ? stats.net_pnl >= 0
+                  ? liveStats.net_pnl >= 0
                     ? 'bg-emerald-500/10 text-emerald-400'
                     : 'bg-rose-500/10 text-rose-400'
                   : 'bg-slate-500/10 text-slate-400'
@@ -1624,21 +1736,28 @@ export default function AllTrades() {
             <span
               className={`text-xl font-black font-mono-numbers block transition-colors ${
                 stats.total_trades > 0
-                  ? stats.net_pnl >= 0
+                  ? liveStats.net_pnl >= 0
                     ? 'text-emerald-400'
                     : 'text-rose-400'
                   : 'text-white light:text-slate-900'
               }`}
+              title={hasLiveMtm ? `Exact Live Net P&L: ${liveStats.net_pnl >= 0 ? '+' : ''}${formatINR(liveStats.net_pnl, true)}` : undefined}
             >
-              {stats.total_trades > 0 && stats.net_pnl > 0 ? '+' : ''}
-              {formatINR(stats.net_pnl)}
+              {stats.total_trades > 0 && liveStats.net_pnl > 0 ? '+' : ''}
+              {formatINR(liveStats.net_pnl)}
             </span>
-            <span className={`text-[10px] font-semibold flex items-center gap-0.5 mt-0.5 ${stats.total_trades > 0 ? (stats.net_pnl >= 0 ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-500 font-normal'}`}>
+            <span className={`text-[10px] font-semibold flex items-center gap-0.5 mt-0.5 ${stats.total_trades > 0 ? (liveStats.net_pnl >= 0 ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-500 font-normal'}`}>
               {stats.total_trades > 0 ? (
-                <>
-                  {stats.net_pnl >= 0 ? <TrendingUp className="w-3 h-3 inline" /> : <TrendingDown className="w-3 h-3 inline" />}
-                  {stats.net_pnl >= 0 ? 'Net Profit' : 'Net Loss'}
-                </>
+                hasLiveMtm ? (
+                  <span className="truncate">
+                    Live MTM: {liveSummary.total_unrealized_pnl >= 0 ? '+' : ''}{formatINR(liveSummary.total_unrealized_pnl)}
+                  </span>
+                ) : (
+                  <>
+                    {liveStats.net_pnl >= 0 ? <TrendingUp className="w-3 h-3 inline" /> : <TrendingDown className="w-3 h-3 inline" />}
+                    {liveStats.net_pnl >= 0 ? 'Net Profit' : 'Net Loss'}
+                  </>
+                )
               ) : (
                 'No trades yet'
               )}
@@ -1652,7 +1771,7 @@ export default function AllTrades() {
             <span className="text-[11px] text-slate-400 font-medium">Gross Profit</span>
             <div
               className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
-                stats.total_trades > 0 && stats.gross_profit > 0
+                stats.total_trades > 0 && liveStats.gross_profit > 0
                   ? 'bg-emerald-500/10 text-emerald-400'
                   : 'bg-slate-500/10 text-slate-400'
               }`}
@@ -1663,16 +1782,17 @@ export default function AllTrades() {
           <div>
             <span
               className={`text-xl font-black font-mono-numbers block transition-colors ${
-                stats.total_trades > 0 && stats.gross_profit > 0
+                stats.total_trades > 0 && liveStats.gross_profit > 0
                   ? 'text-emerald-400'
                   : 'text-white light:text-slate-900'
               }`}
+              title={hasLiveMtm ? `Exact Gross Profit: +${formatINR(liveStats.gross_profit, true)}` : undefined}
             >
-              {stats.total_trades > 0 && stats.gross_profit > 0 ? '+' : ''}
-              {formatINR(stats.gross_profit)}
+              {stats.total_trades > 0 && liveStats.gross_profit > 0 ? '+' : ''}
+              {formatINR(liveStats.gross_profit)}
             </span>
-            <span className={`text-[10px] font-medium block mt-0.5 ${stats.total_trades > 0 && stats.gross_profit > 0 ? 'text-emerald-400' : 'text-slate-500'}`}>
-              {stats.total_trades > 0 && stats.gross_profit > 0 ? 'Gross earnings' : 'No profit yet'}
+            <span className={`text-[10px] font-medium block mt-0.5 ${stats.total_trades > 0 && liveStats.gross_profit > 0 ? 'text-emerald-400' : 'text-slate-500'}`}>
+              {stats.total_trades > 0 && liveStats.gross_profit > 0 ? (hasLiveMtm ? 'Incl. live MTM' : 'Gross earnings') : 'No profit yet'}
             </span>
           </div>
         </div>
@@ -1683,7 +1803,7 @@ export default function AllTrades() {
             <span className="text-[11px] text-slate-400 font-medium">Gross Loss</span>
             <div
               className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
-                stats.total_trades > 0 && stats.gross_loss > 0
+                stats.total_trades > 0 && liveStats.gross_loss > 0
                   ? 'bg-rose-500/10 text-rose-400'
                   : 'bg-slate-500/10 text-slate-400'
               }`}
@@ -1694,15 +1814,15 @@ export default function AllTrades() {
           <div>
             <span
               className={`text-xl font-black font-mono-numbers block transition-colors ${
-                stats.total_trades > 0 && stats.gross_loss > 0
+                stats.total_trades > 0 && liveStats.gross_loss > 0
                   ? 'text-rose-400'
                   : 'text-white light:text-slate-900'
               }`}
             >
-              {stats.total_trades > 0 && stats.gross_loss > 0 ? `-${formatINR(Math.abs(stats.gross_loss))}` : formatINR(stats.gross_loss)}
+              {stats.total_trades > 0 && liveStats.gross_loss > 0 ? `-${formatINR(Math.abs(liveStats.gross_loss))}` : formatINR(liveStats.gross_loss)}
             </span>
-            <span className={`text-[10px] font-medium block mt-0.5 ${stats.total_trades > 0 && stats.gross_loss > 0 ? 'text-rose-400' : 'text-slate-500'}`}>
-              {stats.total_trades > 0 && stats.gross_loss > 0 ? 'Gross losses' : 'No losses yet'}
+            <span className={`text-[10px] font-medium block mt-0.5 ${stats.total_trades > 0 && liveStats.gross_loss > 0 ? 'text-rose-400' : 'text-slate-500'}`}>
+              {stats.total_trades > 0 && liveStats.gross_loss > 0 ? (hasLiveMtm ? 'Incl. live MTM' : 'Gross losses') : 'No losses yet'}
             </span>
           </div>
         </div>
@@ -1716,7 +1836,10 @@ export default function AllTrades() {
             </div>
           </div>
           <div>
-            <span className="text-xl font-bold text-white light:text-slate-900 font-mono-numbers block">
+            <span
+              className="text-xl font-bold text-white light:text-slate-900 font-mono-numbers block"
+              title={`Exact Total Charges: ${formatINR(stats.total_charges, true)}`}
+            >
               {formatINR(stats.total_charges)}
             </span>
             <span className="text-[10px] text-slate-500 font-medium block mt-0.5">
@@ -2295,7 +2418,7 @@ export default function AllTrades() {
                     <th className="py-3 px-2">Expiry</th>
                     <th className="py-3 px-2 text-right">Lots</th>
                     <th className="py-3 px-2 text-right">Entry</th>
-                    <th className="py-3 px-2 text-right">Exit</th>
+                    <th className="py-3 px-2 text-right">Exit / LTP</th>
                     <th
                       onClick={() => handleSort('gross_profit')}
                       className="py-3 px-3 text-right cursor-pointer select-none hover:text-white light:hover:text-slate-900 transition-colors"
@@ -2368,6 +2491,18 @@ export default function AllTrades() {
                       const isPartial = trade.status === 'PARTIALLY_CLOSED';
                       const isExpanded = expandedTradeIds.has(trade.id);
                       const hasMultipleOrders = trade.orders && trade.orders.length > 1;
+                      const liveQuote = (isOpen || isPartial)
+                        ? (livePositions[trade.id] || livePositions[String(trade.id)] || null)
+                        : null;
+                      const displayGrossPnl = liveQuote ? parseFloat(liveQuote.live_gross_pnl) : grossPnl;
+                      const displayNetPnl = liveQuote ? parseFloat(liveQuote.live_net_pnl) : netVal;
+                      const chargesVal = parseFloat(trade.total_charges) || 0;
+                      const useLiveDecimals = Boolean(liveQuote) && (
+                        Math.abs(displayGrossPnl % 1) > 0.001 ||
+                        Math.abs(chargesVal % 1) > 0.001 ||
+                        Math.abs(displayNetPnl % 1) > 0.001
+                      );
+                      const displayNetPct = liveQuote ? (liveQuote.net_pnl_pct ?? liveQuote.pnl_pct) : null;
 
                       return (
                         <React.Fragment key={trade.id}>
@@ -2499,12 +2634,37 @@ export default function AllTrades() {
                             </td>
                             <td className="py-2.5 px-2 text-right font-mono-numbers text-slate-300 light:text-slate-700">
                               {isOpen ? (
-                                <span className="text-amber-400 font-semibold text-[11px]">Open</span>
+                                liveQuote ? (
+                                  <div title={`Live LTP (${liveQuote.source === 'zerodha_kite' ? 'Zerodha Kite' : 'NSE Option Chain'})`}>
+                                    <div className="flex items-center justify-end gap-1">
+                                      <span className="font-semibold text-white light:text-slate-900">
+                                        {parseFloat(liveQuote.ltp).toFixed(2)}
+                                      </span>
+                                      <span className="text-[8.5px] font-bold px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 leading-none">
+                                        LTP
+                                      </span>
+                                    </div>
+                                    {trade.option_type === 'Both' && (liveQuote.ce_ltp != null || liveQuote.pe_ltp != null) && (
+                                      <div className="text-[9px] font-normal flex items-center justify-end gap-1 mt-0.5 whitespace-nowrap">
+                                        <span className="text-emerald-400 font-semibold">C:{liveQuote.ce_ltp ?? '-'}</span>
+                                        <span className="text-rose-400 font-semibold">P:{liveQuote.pe_ltp ?? '-'}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-amber-400 font-semibold text-[11px]">Open</span>
+                                )
                               ) : (
                                 <>
                                   <div>{trade.exit_premium ? parseFloat(trade.exit_premium).toFixed(2) : '-'}</div>
                                   {isPartial && (
-                                    <div className="text-[9px] text-amber-400 font-normal">partial</div>
+                                    liveQuote ? (
+                                      <div className="text-[9px] text-emerald-400 font-semibold">
+                                        LTP: {parseFloat(liveQuote.ltp).toFixed(2)}
+                                      </div>
+                                    ) : (
+                                      <div className="text-[9px] text-amber-400 font-normal">partial</div>
+                                    )
                                   )}
                                   {trade.option_type === 'Both' && (tLegs.ceExit != null || tLegs.peExit != null) && (
                                     <div className="text-[9px] font-normal flex items-center justify-end gap-1 mt-0.5 whitespace-nowrap">
@@ -2517,26 +2677,55 @@ export default function AllTrades() {
                             </td>
                             <td
                               className={`py-2.5 px-3 text-right font-mono-numbers font-semibold ${
-                                isOpen
+                                isOpen && !liveQuote
                                   ? 'text-slate-500'
-                                  : grossPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                                  : displayGrossPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
                               }`}
+                              title={liveQuote ? `Live Gross MTM: ${displayGrossPnl >= 0 ? '+' : ''}${formatINR(displayGrossPnl, true)}` : undefined}
                             >
-                              {isOpen ? '₹0.00' : `${grossPnl >= 0 ? '+' : ''}${formatINR(grossPnl)}`}
+                              {isOpen && !liveQuote ? (
+                                '₹0.00'
+                              ) : (
+                                <div>
+                                  <span>{displayGrossPnl >= 0 ? '+' : ''}{formatINR(displayGrossPnl, useLiveDecimals)}</span>
+                                  {liveQuote && (
+                                    <div className="text-[9px] text-slate-400 font-normal leading-tight">
+                                      {isOpen ? 'MTM' : 'Realized+MTM'}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </td>
-                            <td className="py-2.5 px-2 text-right font-mono-numbers text-slate-400">
-                              {formatINR(trade.total_charges)}
+                            <td
+                              className="py-2.5 px-2 text-right font-mono-numbers text-slate-400"
+                              title={`Exact Charges: ${formatINR(chargesVal, true)}`}
+                            >
+                              {formatINR(chargesVal, useLiveDecimals)}
                             </td>
                             <td
                               className={`py-2.5 px-3 text-right font-mono-numbers font-bold ${
-                                isOpen
+                                isOpen && !liveQuote
                                   ? 'text-amber-400'
-                                  : netVal >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                                  : displayNetPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
                               }`}
+                              title={liveQuote ? `Live Net P&L: ${displayNetPnl >= 0 ? '+' : ''}${formatINR(displayNetPnl, true)} | LTP move: ${liveQuote.pnl_pct >= 0 ? '+' : ''}${liveQuote.pnl_pct}%` : undefined}
                             >
-                              {isOpen
-                                ? `Open (-${formatINR(trade.total_charges)})`
-                                : `${netVal >= 0 ? '+' : ''}${formatINR(netVal)}`}
+                              {isOpen && !liveQuote ? (
+                                `Open (-${formatINR(chargesVal)})`
+                              ) : (
+                                <div>
+                                  <span>
+                                    {displayNetPnl >= 0 ? '+' : ''}
+                                    {formatINR(displayNetPnl, useLiveDecimals)}
+                                  </span>
+                                  {liveQuote && displayNetPct != null && (
+                                    <div className="flex items-center justify-end gap-1 text-[9px] font-medium text-slate-400 leading-tight">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                      <span>{displayNetPct >= 0 ? '+' : ''}{displayNetPct}%</span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </td>
                             <td className="py-2.5 px-3 text-slate-300 light:text-slate-700 text-[11px]">
                               {trade.strategy_name}
@@ -2865,14 +3054,27 @@ export default function AllTrades() {
             {(selectedTrade.status === 'OPEN' || selectedTrade.status === 'PARTIALLY_CLOSED') && (
               <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                     <span className="text-xs font-bold text-amber-400">
                       {selectedTrade.status === 'OPEN' ? 'OPEN POSITION' : 'PARTIALLY CLOSED'}
                     </span>
+                    {selectedLiveQuote && (
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full font-mono-numbers border ${
+                          selectedLiveQuote.live_gross_pnl >= 0
+                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                        }`}
+                      >
+                        {selectedLiveQuote.live_gross_pnl >= 0 ? '+' : ''}
+                        {formatINR(selectedLiveQuote.live_gross_pnl, true)} MTM
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] text-slate-300 mt-0.5 font-mono-numbers">
-                    Open: <strong className="text-amber-300">{selectedTrade.open_quantity ?? selectedTrade.quantity} Qty</strong> (Avg: ₹{selectedTrade.avg_entry_price || selectedTrade.entry_premium})
+                    Open: <strong className="text-amber-300">{selectedTrade.open_quantity ?? selectedTrade.quantity} Qty</strong> (Avg: ₹{selectedTrade.avg_entry_price || selectedTrade.entry_premium}
+                    {selectedLiveQuote ? ` • LTP: ₹${parseFloat(selectedLiveQuote.ltp).toFixed(2)}` : ''})
                     {tradeInvestment > 0 && (
                       <>
                         <span className="mx-1 text-slate-500">•</span>
@@ -3033,9 +3235,22 @@ export default function AllTrades() {
                     )}
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Exit Premium</span>
-                    <span className="text-white light:text-slate-900 font-mono-numbers font-semibold">
-                      {selectedTrade.exit_premium ? formatINR(selectedTrade.exit_premium) : '-'}
+                    <span className="text-[10px] text-slate-500 block">
+                      {selectedTrade.status === 'OPEN' && selectedLiveQuote ? 'Current LTP (Live)' : 'Exit Premium'}
+                    </span>
+                    <span className="text-white light:text-slate-900 font-mono-numbers font-semibold flex items-center gap-1.5">
+                      {selectedTrade.status === 'OPEN' && selectedLiveQuote ? (
+                        <>
+                          <span>₹{parseFloat(selectedLiveQuote.ltp).toFixed(2)}</span>
+                          <span className={`text-[10px] font-bold ${selectedLiveQuote.pnl_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            ({selectedLiveQuote.pnl_pct >= 0 ? '+' : ''}{selectedLiveQuote.pnl_pct}%)
+                          </span>
+                        </>
+                      ) : selectedTrade.exit_premium ? (
+                        formatINR(selectedTrade.exit_premium)
+                      ) : (
+                        '-'
+                      )}
                     </span>
                     {selectedTrade.option_type === 'Both' && (selLegs.ceExit != null || selLegs.peExit != null) && (
                       <div className="flex items-center gap-1.5 mt-1 text-[10px] font-mono-numbers">
@@ -3066,11 +3281,19 @@ export default function AllTrades() {
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-500 block">
-                      {selectedTrade.status === 'OPEN' ? 'Exit Value (Open)' : 'Exit Value'}
+                      {selectedTrade.status === 'OPEN'
+                        ? selectedLiveQuote
+                          ? 'Current Value (Live)'
+                          : 'Exit Value (Open)'
+                        : 'Exit Value'}
                     </span>
                     <span className="text-white light:text-slate-900 font-mono-numbers font-semibold text-sm">
                       {selectedTrade.status === 'OPEN' ? (
-                        <span className="text-slate-500 text-xs italic">Position Open</span>
+                        selectedLiveQuote ? (
+                          formatINR(selectedLiveQuote.ltp * selectedLiveQuote.open_quantity)
+                        ) : (
+                          <span className="text-slate-500 text-xs italic">Position Open</span>
+                        )
                       ) : tradeExitValue > 0 ? (
                         formatINR(tradeExitValue)
                       ) : (
@@ -3196,15 +3419,31 @@ export default function AllTrades() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
-                    <span>Gross Profit</span>
+                    <span>{selectedLiveQuote ? 'Gross Profit (MTM)' : 'Gross Profit'}</span>
                     <span className="font-bold text-emerald-400 font-mono-numbers">
-                      {selectedTrade.status === 'OPEN' ? '₹0' : (selectedTrade.gross_profit > 0 ? `+${formatINR(selectedTrade.gross_profit)}` : formatINR(selectedTrade.gross_profit))}
+                      {selectedLiveQuote
+                        ? selectedLiveQuote.live_gross_pnl > 0
+                          ? `+${formatINR(selectedLiveQuote.live_gross_pnl, true)}`
+                          : '₹0'
+                        : selectedTrade.status === 'OPEN'
+                        ? '₹0'
+                        : selectedTrade.gross_profit > 0
+                        ? `+${formatINR(selectedTrade.gross_profit)}`
+                        : formatINR(selectedTrade.gross_profit)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
-                    <span>Gross Loss</span>
+                    <span>{selectedLiveQuote ? 'Gross Loss (MTM)' : 'Gross Loss'}</span>
                     <span className="font-bold text-rose-400 font-mono-numbers">
-                      {selectedTrade.status === 'OPEN' ? '₹0' : (selectedTrade.gross_loss > 0 ? `-${formatINR(Math.abs(selectedTrade.gross_loss))}` : formatINR(selectedTrade.gross_loss))}
+                      {selectedLiveQuote
+                        ? selectedLiveQuote.live_gross_pnl < 0
+                          ? `-${formatINR(Math.abs(selectedLiveQuote.live_gross_pnl), true)}`
+                          : '₹0'
+                        : selectedTrade.status === 'OPEN'
+                        ? '₹0'
+                        : selectedTrade.gross_loss > 0
+                        ? `-${formatINR(Math.abs(selectedTrade.gross_loss))}`
+                        : formatINR(selectedTrade.gross_loss)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
@@ -3214,10 +3453,22 @@ export default function AllTrades() {
                     </span>
                   </div>
                   <div className="pt-2 border-t border-[#1e293b] light:border-slate-200 flex items-center justify-between">
-                    <span className="font-bold text-slate-200 light:text-slate-800">
-                      {selectedTrade.status === 'OPEN' ? 'Position P&L' : 'Net P&L'}
+                    <span className="font-bold text-slate-200 light:text-slate-800 flex items-center gap-1.5">
+                      <span>{selectedLiveQuote ? 'Live Net P&L' : selectedTrade.status === 'OPEN' ? 'Position P&L' : 'Net P&L'}</span>
+                      {selectedLiveQuote && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      )}
                     </span>
-                    {selectedTrade.status === 'OPEN' ? (
+                    {selectedLiveQuote ? (
+                      <span
+                        className={`text-lg font-black font-mono-numbers ${
+                          parseFloat(selectedLiveQuote.live_net_pnl) >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        }`}
+                      >
+                        {parseFloat(selectedLiveQuote.live_net_pnl) >= 0 ? '+' : ''}
+                        {formatINR(selectedLiveQuote.live_net_pnl, true)}
+                      </span>
+                    ) : selectedTrade.status === 'OPEN' ? (
                       <span className="text-lg font-bold font-mono-numbers text-amber-400">
                         Open (-{formatINR(selectedTrade.total_charges)})
                       </span>
