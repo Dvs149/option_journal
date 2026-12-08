@@ -388,17 +388,6 @@ export default function TradingCalendar() {
 
   const currentMonthName = monthNames[currentDate.month - 1];
 
-  // Available years for dropdowns (combines backend years + reasonable fallback window)
-  const availableYears = useMemo(() => {
-    const yrs = new Set(calendarData?.available_years || []);
-    const curY = today.getFullYear();
-    for (let y = curY - 4; y <= curY + 1; y++) {
-      yrs.add(y);
-    }
-    yrs.add(currentDate.year);
-    return Array.from(yrs).sort((a, b) => a - b);
-  }, [calendarData?.available_years, currentDate.year]);
-
   // Top Statistics state computed dynamically from real calendarData across Day / Month / Year modes
   const stats = useMemo(() => {
     const empty = {
@@ -1208,39 +1197,6 @@ export default function TradingCalendar() {
                     </button>
                   ))}
                 </div>
-
-                {/* {viewMode === 'day' && (
-                  <select
-                    value={`${currentDate.year}-${currentDate.month}`}
-                    onChange={(e) => {
-                      const [y, m] = e.target.value.split('-').map(Number);
-                      setCurrentDate({ year: y, month: m });
-                    }}
-                    className="px-2.5 py-1 rounded-xl bg-[#0e1626] light:bg-slate-100 border border-[#1e293b] light:border-slate-200 text-xs text-white light:text-slate-900 focus:outline-none cursor-pointer"
-                  >
-                    {[...availableYears].reverse().flatMap((y) =>
-                      monthNames.map((mName, idx) => (
-                        <option key={`${y}-${idx + 1}`} value={`${y}-${idx + 1}`}>
-                          {mName} {y}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                )} */}
-
-                {viewMode === 'month' && (
-                  <select
-                    value={currentDate.year}
-                    onChange={(e) => setCurrentDate((prev) => ({ ...prev, year: Number(e.target.value) }))}
-                    className="px-2.5 py-1 rounded-xl bg-[#0e1626] light:bg-slate-100 border border-[#1e293b] light:border-slate-200 text-xs text-white light:text-slate-900 focus:outline-none cursor-pointer"
-                  >
-                    {availableYears.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
-                      </option>
-                    ))}
-                  </select>
-                )}
               </div>
             </div>
 
