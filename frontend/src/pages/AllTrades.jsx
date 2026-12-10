@@ -259,6 +259,7 @@ export default function AllTrades() {
         showToast(res.data.message || 'Orders synced successfully', count > 0 ? 'success' : 'info');
         if (count > 0) {
           fetchTrades();
+          window.dispatchEvent(new Event('trades-updated'));
         }
       } else {
         showToast(res.data?.message || 'Failed to sync Zerodha orders', 'error');

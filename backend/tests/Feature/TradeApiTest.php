@@ -768,4 +768,122 @@ class TradeApiTest extends TestCase
         $this->assertEquals('2026-12-08', $pos['expiry_used']);
         $this->assertTrue((bool) \Illuminate\Support\Facades\Cache::get("live_pnl_kite_quote_forbidden_{$user->id}"));
     }
+
+    public function test_sync_zerodha_assigns_post_330pm_orders_to_next_working_date_without_duplicates(): void
+    {
+        \Carbon\Carbon::setTestNow(\Carbon\Carbon::parse('2026-12-10 17:26:00', 'Asia/Kolkata'));
+
+        try {
+            $kiteService = app(\App\Services\ZerodhaKiteService::class);
+
+            // Cutoff & holiday/weekend boundary checks
+            $this->assertEquals('2026-12-10', $kiteService->resolveEffectiveOrderDate(\Carbon\Carbon::parse('2026-12-10 15:30:00', 'Asia/Kolkata')));
+            $this->assertEquals('2026-12-11', $kiteService->resolveEffectiveOrderDate(\Carbon\Carbon::parse('2026-12-10 15:30:01', 'Asia/Kolkata')));
+            // Friday after 3:30 PM -> Monday
+            $this->assertEquals('2026-12-14', $kiteService->resolveEffectiveOrderDate(\Carbon\Carbon::parse('2026-12-11 15:44:59', 'Asia/Kolkata')));
+            // Thursday Dec 24 after 3:30 PM skips Dec 25 Christmas + Sat-Sun -> Monday Dec 28
+            $this->assertEquals('2026-12-28', $kiteService->resolveEffectiveOrderDate(\Carbon\Carbon::parse('2026-12-24 15:35:00', 'Asia/Kolkata')));
+
+            $user = User::factory()->create();
+            $account = $user->tradingAccounts()->create([
+                'account_name' => 'Primary Test Account',
+                'initial_capital' => 500000.00,
+                'is_default' => true,
+            ]);
+            $token = $user->createToken('test_token')->plainTextToken;
+
+            \App\Models\ZerodhaIntegration::create([
+                'user_id' => $user->id,
+                'api_key' => 'test_api_key',
+                'api_secret' => 'test_secret',
+                'access_token' => 'live_token_123',
+                'is_connected' => true,
+                'is_demo' => false,
+            ]);
+
+            \Illuminate\Support\Facades\Http::fake([
+                'https://api.kite.trade/user/margins' => \Illuminate\Support\Facades\Http::response(['status' => 'success', 'data' => []], 200),
+                'https://api.kite.trade/portfolio/positions' => \Illuminate\Support\Facades\Http::response(['status' => 'success', 'data' => ['net' => [], 'day' => []]], 200),
+                'https://api.kite.trade/portfolio/holdings' => \Illuminate\Support\Facades\Http::response(['status' => 'success', 'data' => []], 200),
+                'https://api.kite.trade/mf/holdings' => \Illuminate\Support\Facades\Http::response(['status' => 'success', 'data' => []], 200),
+                'https://api.kite.trade/orders' => \Illuminate\Support\Facades\Http::response([
+                    'status' => 'success',
+                    'data' => [
+                        [
+                            'order_id' => 'ORD_MORNING_1',
+                            'status' => 'COMPLETE',
+                            'tradingsymbol' => 'NIFTY26D1525750CE',
+                            'transaction_type' => 'BUY',
+                            'quantity' => 195,
+                            'filled_quantity' => 195,
+                            'average_price' => 150.00,
+                            'product' => 'NRML',
+                            'order_timestamp' => '2026-12-10 11:15:00',
+                        ],
+                        [
+                            'order_id' => 'ORD_AFTER_330_CE',
+                            'status' => 'COMPLETE',
+                            'tradingsymbol' => 'NIFTY26D1525750CE',
+                            'transaction_type' => 'BUY',
+                            'quantity' => 195,
+                            'filled_quantity' => 195,
+                            'average_price' => 156.35,
+                            'product' => 'NRML',
+                            'order_timestamp' => '2026-12-10 15:44:48',
+                        ],
+                        [
+                            'order_id' => 'ORD_AFTER_330_PE',
+                            'status' => 'COMPLETE',
+                            'tradingsymbol' => 'NIFTY26D1525750PE',
+                            'transaction_type' => 'BUY',
+                            'quantity' => 195,
+                            'filled_quantity' => 195,
+                            'average_price' => 162.10,
+                            'product' => 'NRML',
+                            'order_timestamp' => '2026-12-10 15:44:59',
+                        ],
+                    ],
+                ], 200),
+            ]);
+
+            $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+                ->postJson('/api/zerodha/sync-today-orders');
+
+            $res->assertStatus(200)
+                ->assertJson([
+                    'status' => 'success',
+                    'synced_count' => 3,
+                    'synced_dates' => ['2026-12-10', '2026-12-11'],
+                ]);
+
+            $morningOrder = \App\Models\TradeOrder::where('notes', 'LIKE', '%ORD_MORNING_1%')->first();
+            $ceAfterOrder = \App\Models\TradeOrder::where('notes', 'LIKE', '%ORD_AFTER_330_CE%')->first();
+            $peAfterOrder = \App\Models\TradeOrder::where('notes', 'LIKE', '%ORD_AFTER_330_PE%')->first();
+
+            $this->assertNotNull($morningOrder);
+            $this->assertNotNull($ceAfterOrder);
+            $this->assertNotNull($peAfterOrder);
+
+            $this->assertEquals('2026-12-10', $morningOrder->order_date->toDateString());
+            $this->assertEquals('2026-12-10', $morningOrder->trade->trade_date->toDateString());
+
+            $this->assertEquals('2026-12-11', $ceAfterOrder->order_date->toDateString());
+            $this->assertEquals('2026-12-11', $ceAfterOrder->trade->trade_date->toDateString());
+            $this->assertEquals('2026-12-11', $peAfterOrder->order_date->toDateString());
+            $this->assertEquals('2026-12-11', $peAfterOrder->trade->trade_date->toDateString());
+
+            // Clicking Sync Zerodha again must detect all 3 as already synced (including next working day orders)
+            $secondRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+                ->postJson('/api/zerodha/sync-today-orders');
+
+            $secondRes->assertStatus(200)
+                ->assertJson([
+                    'status' => 'success',
+                    'synced_count' => 0,
+                    'already_added_count' => 3,
+                ]);
+        } finally {
+            \Carbon\Carbon::setTestNow();
+        }
+    }
 }

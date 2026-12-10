@@ -645,8 +645,9 @@ class ZerodhaKiteService
                 $rates
             );
 
-            // Create Trade record matching option_journal schema
-            $tradeDate = Carbon::parse($orderTimestamp)->toDateString();
+            // Create Trade record matching option_journal schema (orders after 3:30 PM IST map to next working date)
+            $orderDt = Carbon::parse($orderTimestamp, 'Asia/Kolkata');
+            $tradeDate = $this->resolveEffectiveOrderDate($orderDt);
             $trade = Trade::create([
                 'user_id' => $user->id,
                 'trading_account_id' => $user->defaultAccount?->id ?? $user->tradingAccounts()->first()?->id,
@@ -1168,13 +1169,15 @@ class ZerodhaKiteService
             return in_array($st, ['COMPLETE']);
         }));
 
-        $todayDate = Carbon::today()->toDateString();
+        $todayCarbon = Carbon::today('Asia/Kolkata');
+        $todayDate = $todayCarbon->toDateString();
+        $nextWorkingDate = $this->getNextWorkingDate($todayCarbon)->toDateString();
 
-        // Filter orders for today's date
+        // Filter orders for today's date (in IST)
         $todayOrders = array_values(array_filter($executedOrders, function ($o) use ($todayDate) {
             $ts = $o['order_timestamp'] ?? $o['exchange_timestamp'] ?? null;
             if (!$ts) return true;
-            return Carbon::parse($ts)->toDateString() === $todayDate;
+            return Carbon::parse($ts, 'Asia/Kolkata')->toDateString() === $todayDate;
         }));
 
         // Sort today orders in ascending order of execution time (whichever was created first is processed first)
@@ -1197,9 +1200,9 @@ class ZerodhaKiteService
         // Clean up any orphaned trade orders whose trade was deleted
         TradeOrder::where('user_id', $user->id)->whereDoesntHave('trade')->delete();
 
-        // Fetch existing trade orders for today that belong to active (non-deleted) trades
+        // Fetch existing trade orders across today and next working date (for post-3:30 PM orders)
         $existingTradeOrders = TradeOrder::where('user_id', $user->id)
-            ->where('order_date', $todayDate)
+            ->whereIn('order_date', [$todayDate, $nextWorkingDate])
             ->whereHas('trade')
             ->with('trade')
             ->get();
@@ -1215,7 +1218,10 @@ class ZerodhaKiteService
             $qty = abs((int)($ord['filled_quantity'] ?? $ord['quantity'] ?? 0));
             $price = (float)($ord['average_price'] ?? $ord['price'] ?? 0);
             $parsed = $this->parseTradingSymbol($sym);
-            $orderTime = Carbon::parse($ord['order_timestamp'] ?? now())->format('H:i');
+            $orderTs = $ord['order_timestamp'] ?? $ord['exchange_timestamp'] ?? null;
+            $orderDt = $orderTs ? Carbon::parse($orderTs, 'Asia/Kolkata') : Carbon::now('Asia/Kolkata');
+            $orderTime = $orderDt->format('H:i');
+            $effectiveOrderDate = $this->resolveEffectiveOrderDate($orderDt);
 
             $isMatched = false;
 
@@ -1232,6 +1238,9 @@ class ZerodhaKiteService
                         }
                     }
                 }
+                if (!$isMatched && TradeOrder::where('user_id', $user->id)->where('notes', 'LIKE', "%[Zerodha:{$orderId}]%")->whereHas('trade')->exists()) {
+                    $isMatched = true;
+                }
             }
 
             // 2. Parametric matching for orders imported previously via screenshot or manual
@@ -1245,6 +1254,7 @@ class ZerodhaKiteService
                         $toQty = (int)$to->quantity;
                         $toPrice = (float)$to->price;
                         $toTime = Carbon::parse($to->order_time)->format('H:i');
+                        $toDate = $to->order_date instanceof Carbon ? $to->order_date->toDateString() : (string)$to->order_date;
 
                         $typeMatch = ($toType === $type);
                         $qtyMatch = ($toQty === $qty);
@@ -1253,8 +1263,9 @@ class ZerodhaKiteService
                         $strikeMatch = (abs((float)$trade->strike_price - (float)$parsed['strike_price']) < 0.01);
                         $optMatch = ($trade->option_type === 'Both' || strtoupper($trade->option_type) === strtoupper($parsed['option_type']));
 
-                        $tDiff = abs(strtotime("{$todayDate} {$orderTime}") - strtotime("{$todayDate} {$toTime}"));
-                        $timeMatch = ($tDiff <= 300); // within 5 minutes
+                        $tDiffEffective = abs(strtotime("{$effectiveOrderDate} {$orderTime}") - strtotime("{$toDate} {$toTime}"));
+                        $tDiffToday = abs(strtotime("{$todayDate} {$orderTime}") - strtotime("{$toDate} {$toTime}"));
+                        $timeMatch = ($tDiffEffective <= 300 || $tDiffToday <= 300); // within 5 minutes on effective or execution date
 
                         if ($typeMatch && $qtyMatch && $priceMatch && $indexMatch && $strikeMatch && $optMatch && $timeMatch) {
                             $matchedTradeOrderIds[] = $to->id;
@@ -1295,7 +1306,7 @@ class ZerodhaKiteService
 
         // Format unadded orders for OrderScreenshotParserService::importOrders
         $userLotSizes = $this->getUserLotSizes($user);
-        $formattedOrders = [];
+        $formattedOrdersByDate = [];
 
         foreach ($unaddedOrders as $idx => $ord) {
             $sym = $ord['tradingsymbol'] ?? '';
@@ -1304,11 +1315,13 @@ class ZerodhaKiteService
             $lotSize = $userLotSizes[$indexName] ?? $parsed['lot_size'] ?? 50;
             $qty = abs((int)($ord['filled_quantity'] ?? $ord['quantity'] ?? $lotSize));
             $price = max(0.0, (float)($ord['average_price'] ?? $ord['price'] ?? 0));
-            $orderTimestamp = $ord['order_timestamp'] ?? now()->toDateTimeString();
-            $time = Carbon::parse($orderTimestamp)->format('H:i:s');
+            $orderTimestamp = $ord['order_timestamp'] ?? $ord['exchange_timestamp'] ?? Carbon::now('Asia/Kolkata')->toDateTimeString();
+            $orderDt = Carbon::parse($orderTimestamp, 'Asia/Kolkata');
+            $time = $orderDt->format('H:i:s');
+            $effectiveDate = $this->resolveEffectiveOrderDate($orderDt);
             $orderId = (string)($ord['order_id'] ?? ($idx + 1));
 
-            $formattedOrders[] = [
+            $formattedOrdersByDate[$effectiveDate][] = [
                 'id' => $orderId,
                 'order_id' => $orderId,
                 'selected' => true,
@@ -1319,7 +1332,7 @@ class ZerodhaKiteService
                 'strike_price' => (string)$parsed['strike_price'],
                 'option_type' => $parsed['option_type'],
                 'expiry_text' => $parsed['expiry_text'] ?: '19 NOV',
-                'expiry_date' => $parsed['expiry_date'] ?: $todayDate,
+                'expiry_date' => $parsed['expiry_date'] ?: $effectiveDate,
                 'quantity' => $qty,
                 'lots' => max(1, (int)round($qty / $lotSize)),
                 'lot_size' => $lotSize,
@@ -1330,34 +1343,86 @@ class ZerodhaKiteService
             ];
         }
 
-        // Ensure formatted orders are in strict ascending order of execution time
-        usort($formattedOrders, function ($a, $b) {
-            $ta = $a['raw_timestamp'] ?? ($a['time'] ?? '');
-            $tb = $b['raw_timestamp'] ?? ($b['time'] ?? '');
-            return strcmp($ta, $tb);
-        });
+        ksort($formattedOrdersByDate);
 
         $accountId = $user->defaultAccount?->id ?? $user->tradingAccounts()->first()?->id ?? null;
+        $importResults = [];
+        $syncedDates = [];
 
-        $importResult = $this->screenshotParserService->importOrders(
-            $user,
-            $formattedOrders,
-            $todayDate,
-            $accountId,
-            'smart',
-            'auto'
-        );
+        foreach ($formattedOrdersByDate as $batchDate => $batchOrders) {
+            // Ensure orders inside each date batch are in strict ascending order of execution time
+            usort($batchOrders, function ($a, $b) {
+                $ta = $a['raw_timestamp'] ?? ($a['time'] ?? '');
+                $tb = $b['raw_timestamp'] ?? ($b['time'] ?? '');
+                return strcmp($ta, $tb);
+            });
 
-        $syncedCount = count($formattedOrders);
+            $importResults[$batchDate] = $this->screenshotParserService->importOrders(
+                $user,
+                $batchOrders,
+                $batchDate,
+                $accountId,
+                'smart',
+                'auto'
+            );
+            $syncedDates[] = $batchDate;
+        }
+
+        $syncedCount = count($unaddedOrders);
+        $hasNextDaySync = in_array($nextWorkingDate, $syncedDates, true);
+        $dateNotice = $hasNextDaySync && count($syncedDates) === 1
+            ? ' for ' . Carbon::parse($nextWorkingDate)->format('d M Y') . ' (next working day after 3:30 PM)'
+            : ($hasNextDaySync ? ' (post-3:30 PM orders logged to ' . Carbon::parse($nextWorkingDate)->format('d M Y') . ')' : '');
 
         return [
             'status' => 'success',
             'synced_count' => $syncedCount,
+            'synced_dates' => $syncedDates,
             'already_added_count' => count($addedOrders),
             'total_zerodha_orders' => count($todayOrders),
-            'message' => "Successfully synced {$syncedCount} new order(s) from Zerodha into All Trades!",
-            'import_result' => $importResult,
+            'message' => "Successfully synced {$syncedCount} new order(s) from Zerodha into All Trades{$dateNotice}!",
+            'import_result' => count($importResults) === 1 ? reset($importResults) : $importResults,
         ];
+    }
+
+    /**
+     * Resolve effective trade/order date for an order timestamp.
+     * Orders placed strictly after 15:30:00 IST (3:30 PM) belong to the next working trading day.
+     */
+    public function resolveEffectiveOrderDate(Carbon $orderDt): string
+    {
+        $ist = $orderDt->copy()->setTimezone('Asia/Kolkata');
+        $secondsSinceMidnight = ($ist->hour * 3600) + ($ist->minute * 60) + $ist->second;
+
+        // Cutoff: 15:30:00 (55800s) -> strictly after 3:30 PM maps to next working day
+        if ($secondsSinceMidnight > 55800) {
+            return $this->getNextWorkingDate($ist)->toDateString();
+        }
+
+        return $ist->toDateString();
+    }
+
+    /**
+     * Return the next working Indian trading day (skipping weekends and exchange holidays).
+     */
+    public function getNextWorkingDate(Carbon $baseDate): Carbon
+    {
+        $next = $baseDate->copy()->setTimezone('Asia/Kolkata')->startOfDay()->addDay();
+        $holidayCache = [];
+
+        for ($i = 0; $i < 30; $i++) {
+            $yr = (int)$next->year;
+            if (!isset($holidayCache[$yr])) {
+                $holidayCache[$yr] = array_column(TradingAnalyticsService::getMarketHolidays($yr), 'date');
+            }
+
+            if (!$next->isWeekend() && !in_array($next->toDateString(), $holidayCache[$yr], true)) {
+                return $next;
+            }
+            $next->addDay();
+        }
+
+        return $next;
     }
 
     /**
