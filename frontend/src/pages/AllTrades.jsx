@@ -172,10 +172,12 @@ export default function AllTrades() {
     liveSource,
     liveUpdatedAt,
     liveLoading,
+    liveMode,
+    setLiveMode,
     autoRefresh,
-    setAutoRefresh,
     isMarketOpen,
     marketStatusReason,
+    streamMode,
     refreshLivePnl,
   } = useLivePnl({
     enabled: statusFilter !== 'CLOSED',
@@ -1663,31 +1665,72 @@ export default function AllTrades() {
               </span>
               {liveSource && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/25 light:bg-white/70 text-slate-300 light:text-slate-700 font-medium">
-                  {liveSource === 'zerodha_kite' ? 'Zerodha Live' : 'NSE Live'}
+                  {liveSource === 'zerodha_ws'
+                    ? 'Zerodha WS'
+                    : liveSource === 'zerodha_kite'
+                    ? 'Zerodha Live'
+                    : 'NSE Live'}
                 </span>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setAutoRefresh((v) => !v)}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                autoRefresh && isMarketOpen
-                  ? 'bg-blue-600/15 border-blue-500/40 text-blue-400'
-                  : autoRefresh && !isMarketOpen
-                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                  : 'bg-[#121b2d] light:bg-white border-[#1e293b] light:border-slate-200 text-slate-400 hover:text-white light:hover:text-slate-900'
-              }`}
-              title={
-                !autoRefresh
-                  ? 'Auto-refresh manually paused (Click to enable during market hours)'
-                  : isMarketOpen
-                  ? 'Auto-refreshing LTP every 5s during market hours (Click to pause)'
-                  : `${marketStatusReason} — Auto-refresh paused until market opens (Click to disable)`
-              }
-            >
-              {!autoRefresh ? 'Paused' : isMarketOpen ? 'Auto 5s' : 'Market Closed'}
-            </button>
+            {!isMarketOpen ? (
+              <span
+                className="px-2.5 py-1.5 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs font-semibold"
+                title={`${marketStatusReason} — Live updates paused until market opens (Saved mode: ${liveMode === 'ws' ? 'Live WS' : liveMode === 'polling' ? 'Auto 5s' : 'Paused'})`}
+              >
+                Market Closed
+              </span>
+            ) : (
+              <div
+                className="inline-flex items-center p-0.5 rounded-xl bg-[#121b2d] light:bg-slate-100 border border-[#1e293b] light:border-slate-200 text-[11px] font-semibold"
+                role="group"
+                aria-label="Live price update mode"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLiveMode('ws')}
+                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                    liveMode === 'ws' && streamMode === 'ws'
+                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                      : liveMode === 'ws'
+                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                      : 'text-slate-400 hover:text-white light:hover:text-slate-900 border border-transparent'
+                  }`}
+                  title={
+                    liveMode === 'ws' && streamMode === 'polling'
+                      ? 'WebSocket unavailable right now — automatically using Auto 5s fallback'
+                      : 'Stream real-time ticks via WebSocket (auto-falls back to Auto 5s if unavailable)'
+                  }
+                >
+                  {liveMode === 'ws' && streamMode === 'polling' ? 'WS → 5s' : 'Live WS'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveMode('polling')}
+                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                    liveMode === 'polling'
+                      ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
+                      : 'text-slate-400 hover:text-white light:hover:text-slate-900 border border-transparent'
+                  }`}
+                  title="Pause WebSocket and refresh live LTP every 5 seconds via API"
+                >
+                  Auto 5s
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveMode('paused')}
+                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                    liveMode === 'paused'
+                      ? 'bg-slate-700/60 light:bg-slate-200 text-slate-200 light:text-slate-900 border border-slate-600/50'
+                      : 'text-slate-400 hover:text-white light:hover:text-slate-900 border border-transparent'
+                  }`}
+                  title="Pause automatic live price updates"
+                >
+                  Pause
+                </button>
+              </div>
+            )}
 
             <button
               type="button"
@@ -2646,7 +2689,7 @@ export default function AllTrades() {
                             <td className="py-2.5 px-2 text-right font-mono-numbers text-slate-300 light:text-slate-700">
                               {isOpen ? (
                                 liveQuote ? (
-                                  <div title={`Live LTP (${liveQuote.source === 'zerodha_kite' ? 'Zerodha Kite' : 'NSE Option Chain'})`}>
+                                  <div title={`Live LTP (${liveQuote.source === 'zerodha_ws' ? 'Zerodha WebSocket' : liveQuote.source === 'zerodha_kite' ? 'Zerodha Kite' : 'NSE Option Chain'})`}>
                                     <div className="flex items-center justify-end gap-1">
                                       <span className="font-semibold text-white light:text-slate-900">
                                         {parseFloat(liveQuote.ltp).toFixed(2)}

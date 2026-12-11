@@ -47,6 +47,12 @@ SERVICES = (
         "arguments": [str(ROOT / "scripts" / "zerodha_redirect.js")],
         "working_directory": ROOT,
     },
+    {
+        "label": "com.optionjournal.live-ws",
+        "program": "node",
+        "arguments": [str(ROOT / "scripts" / "live_ws_server.js")],
+        "working_directory": ROOT,
+    },
 )
 
 
@@ -106,6 +112,8 @@ def install() -> None:
             )
         if service["label"] == "com.optionjournal.kite-redirect" and not Path(arguments[0]).is_file():
             raise RuntimeError("Redirect script not found at scripts/zerodha_redirect.js.")
+        if service["label"] == "com.optionjournal.live-ws" and not Path(arguments[0]).is_file():
+            raise RuntimeError("Live WebSocket server not found at scripts/live_ws_server.js.")
 
         label = service["label"]
         plist_path = LAUNCH_AGENTS / f"{label}.plist"

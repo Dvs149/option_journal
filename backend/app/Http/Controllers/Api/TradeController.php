@@ -96,11 +96,10 @@ class TradeController extends Controller
     }
 
     /**
-     * Fetch live LTP and real-time MTM / Net P&L for active open or partially closed trades.
+     * Resolve open/partially-closed trades matching the request filters.
      */
-    public function livePnl(Request $request): JsonResponse
+    protected function getFilteredOpenTrades(Request $request, \App\Models\User $user)
     {
-        $user = $request->user();
         $query = $this->buildFilteredTradesQuery($request, $user);
 
         if ($request->filled('trade_ids')) {
@@ -112,11 +111,40 @@ class TradeController extends Controller
             }
         }
 
-        $openTrades = $query->whereIn('status', ['OPEN', 'PARTIALLY_CLOSED'])->get();
+        return $query->whereIn('status', ['OPEN', 'PARTIALLY_CLOSED'])->get();
+    }
+
+    /**
+     * Fetch live LTP and real-time MTM / Net P&L for active open or partially closed trades.
+     */
+    public function livePnl(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $openTrades = $this->getFilteredOpenTrades($request, $user);
         $forceRefresh = $request->boolean('force', false);
 
         return response()->json(
             $this->livePnlService->getLivePnlForTrades($user, $openTrades, $forceRefresh)
+        );
+    }
+
+    /**
+     * Provide Kite WebSocket stream configuration & token mapping strictly for local loopback relay.
+     */
+    public function liveStreamConfig(Request $request): JsonResponse
+    {
+        if (!in_array($request->ip(), ['127.0.0.1', '::1'], true)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Live stream config is only accessible from the local relay.',
+            ], 403);
+        }
+
+        $user = $request->user();
+        $openTrades = $this->getFilteredOpenTrades($request, $user);
+
+        return response()->json(
+            $this->livePnlService->getLiveStreamConfig($user, $openTrades)
         );
     }
 

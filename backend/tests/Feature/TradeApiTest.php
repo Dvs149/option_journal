@@ -886,4 +886,98 @@ class TradeApiTest extends TestCase
             \Carbon\Carbon::setTestNow();
         }
     }
+
+    public function test_live_stream_config_returns_kite_tokens_for_loopback_and_blocks_remote(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+        $today = \Carbon\Carbon::today('Asia/Kolkata')->toDateString();
+
+        \App\Models\ZerodhaIntegration::create([
+            'user_id' => $user->id,
+            'api_key' => 'test_api_key',
+            'api_secret' => 'test_secret',
+            'access_token' => 'live_token_ws_123',
+            'is_connected' => true,
+            'is_demo' => false,
+        ]);
+
+        $trade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $today,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'CE',
+            'strike_price' => 25750,
+            'entry_premium' => 125.10,
+            'avg_entry_price' => 125.10,
+            'quantity' => 65,
+            'open_quantity' => 65,
+            'lots' => 1,
+            'total_charges' => 39.22,
+            'net_pnl' => -39.22,
+            'status' => 'OPEN',
+        ]);
+        $trade->orders()->create([
+            'user_id' => $user->id,
+            'order_type' => 'BUY',
+            'quantity' => 65,
+            'price' => 125.10,
+            'order_date' => $today,
+            'total_charges' => 39.22,
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'https://api.kite.trade/portfolio/positions' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'success',
+                'data' => [
+                    'net' => [
+                        [
+                            'tradingsymbol' => 'NIFTY26D1525750CE',
+                            'exchange' => 'NFO',
+                            'instrument_token' => 13516802,
+                            'quantity' => 65,
+                            'average_price' => 125.10,
+                            'last_price' => 125.75,
+                            'pnl' => 42.25,
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        // Remote IP must be denied
+        $remoteRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->withServerVariables(['REMOTE_ADDR' => '192.168.1.50'])
+            ->getJson('/api/trades/live-stream-config');
+        $remoteRes->assertStatus(403);
+
+        // Localhost relay receives instrument_token mapping
+        $localRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+            ->getJson('/api/trades/live-stream-config');
+
+        $localRes->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'kite' => [
+                    'enabled' => true,
+                    'ws_url' => 'wss://ws.kite.trade',
+                ],
+                'tokens' => [13516802],
+            ]);
+
+        $trades = $localRes->json('trades');
+        $this->assertCount(1, $trades);
+        $this->assertEquals($trade->id, $trades[0]['trade_id']);
+        $this->assertEquals(13516802, $trades[0]['instrument_token']);
+        $this->assertEquals(125.75, $trades[0]['initial_ltp']);
+    }
 }

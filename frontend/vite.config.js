@@ -27,7 +27,12 @@ export default defineConfig({
       '/storage': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
-      }
+      },
+      '/ws': {
+        target: 'http://127.0.0.1:8081',
+        ws: true,
+        changeOrigin: true,
+      },
     },
   },
 })

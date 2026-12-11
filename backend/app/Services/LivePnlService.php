@@ -19,14 +19,13 @@ class LivePnlService
     ) {}
 
     /**
-     * Fetch real-time LTP and unrealized/net P&L for a user's open/partial trades.
+     * Filter open/partially-closed trades to active contracts eligible for live LTP lookup.
      */
-    public function getLivePnlForTrades(User $user, Collection $openTrades, bool $forceRefresh = false): array
+    protected function filterEligibleOpenTrades(Collection $openTrades): Collection
     {
         $today = Carbon::today('Asia/Kolkata');
 
-        // Keep only active/non-expired contracts eligible for live LTP lookup
-        $eligibleTrades = $openTrades->filter(function (Trade $trade) use ($today) {
+        return $openTrades->filter(function (Trade $trade) use ($today) {
             if (!in_array($trade->status, ['OPEN', 'PARTIALLY_CLOSED'], true)) {
                 return false;
             }
@@ -43,6 +42,15 @@ class LivePnlService
 
             return true;
         })->values();
+    }
+
+    /**
+     * Fetch real-time LTP and unrealized/net P&L for a user's open/partial trades.
+     */
+    public function getLivePnlForTrades(User $user, Collection $openTrades, bool $forceRefresh = false): array
+    {
+        $today = Carbon::today('Asia/Kolkata');
+        $eligibleTrades = $this->filterEligibleOpenTrades($openTrades);
 
         if ($eligibleTrades->isEmpty()) {
             return [
@@ -123,34 +131,151 @@ class LivePnlService
     }
 
     /**
-     * Attempt to fetch real-time LTP directly from Zerodha Kite Connect (/quote/ltp or /portfolio/positions).
-     * Never clears stored tokens or throws on session expiration so NSE fallback always runs cleanly.
+     * Build local WebSocket relay configuration (Kite WS credentials + trade-to-instrument_token map).
      */
-    protected function resolveViaZerodhaKite(User $user, Collection $trades, bool $forceRefresh): array
+    public function getLiveStreamConfig(User $user, Collection $openTrades): array
+    {
+        $eligibleTrades = $this->filterEligibleOpenTrades($openTrades);
+        $creds = $this->getActiveKiteCredentials($user);
+
+        if (!$creds || $eligibleTrades->isEmpty()) {
+            return [
+                'status' => 'success',
+                'kite' => [
+                    'enabled' => false,
+                ],
+                'trades' => [],
+                'tokens' => [],
+            ];
+        }
+
+        $kiteMatches = $this->resolveViaZerodhaKite($user, $eligibleTrades, true, true);
+        $streamTrades = [];
+        $tokenSet = [];
+
+        foreach ($eligibleTrades as $trade) {
+            $match = $kiteMatches[$trade->id] ?? null;
+            if (!$match) {
+                continue;
+            }
+
+            $orders = $trade->relationLoaded('orders')
+                ? $trade->orders->sortBy(fn($o) => ($o->order_date?->format('Y-m-d') ?? '') . '-' . str_pad((string) $o->id, 10, '0', STR_PAD_LEFT))->values()
+                : collect();
+            $firstOrder = $orders->first();
+            $isShort = $firstOrder && strtoupper((string) $firstOrder->order_type) === 'SELL';
+            $openQty = (int) (($trade->open_quantity ?? 0) > 0 ? $trade->open_quantity : ($trade->quantity ?? 0));
+            if ($openQty <= 0) {
+                continue;
+            }
+
+            $optType = strtoupper((string) ($trade->option_type ?? 'CE'));
+            $instToken = isset($match['instrument_token']) ? (int) $match['instrument_token'] : null;
+            $ceToken = isset($match['ce_instrument_token']) ? (int) $match['ce_instrument_token'] : null;
+            $peToken = isset($match['pe_instrument_token']) ? (int) $match['pe_instrument_token'] : null;
+
+            if ($optType === 'BOTH') {
+                if (!$ceToken || !$peToken) {
+                    continue;
+                }
+                $tokenSet[$ceToken] = true;
+                $tokenSet[$peToken] = true;
+                $entryPrice = round((float) ($trade->ce_entry_price ?? 0) + (float) ($trade->pe_entry_price ?? 0), 2);
+            } else {
+                if (!$instToken) {
+                    continue;
+                }
+                $tokenSet[$instToken] = true;
+                $entryPrice = round((float) ($trade->avg_entry_price ?: $trade->entry_premium ?: 0), 2);
+            }
+
+            if ($entryPrice <= 0) {
+                continue;
+            }
+
+            $streamTrades[] = [
+                'trade_id' => $trade->id,
+                'trade_date' => $trade->effective_date,
+                'option_type' => $optType,
+                'is_short' => $isShort,
+                'open_quantity' => $openQty,
+                'entry_price' => $entryPrice,
+                'ce_entry_price' => $optType === 'BOTH' ? round((float) ($trade->ce_entry_price ?? 0), 2) : null,
+                'pe_entry_price' => $optType === 'BOTH' ? round((float) ($trade->pe_entry_price ?? 0), 2) : null,
+                'realized_gross_pnl' => round((float) ($trade->gross_profit ?? 0) - (float) ($trade->gross_loss ?? 0), 2),
+                'old_gross_profit' => round((float) ($trade->gross_profit ?? 0), 2),
+                'old_gross_loss' => round((float) ($trade->gross_loss ?? 0), 2),
+                'charges' => round((float) ($trade->total_charges ?? 0), 2),
+                'expiry_used' => $match['expiry_used'] ?? ($trade->expiry_date ? Carbon::parse($trade->expiry_date)->toDateString() : null),
+                'tradingsymbol' => $match['tradingsymbol'] ?? null,
+                'exchange' => $match['exchange'] ?? 'NFO',
+                'instrument_token' => $instToken,
+                'ce_instrument_token' => $ceToken,
+                'pe_instrument_token' => $peToken,
+                'initial_ltp' => $match['ltp'] ?? null,
+                'initial_ce_ltp' => $match['ce_ltp'] ?? null,
+                'initial_pe_ltp' => $match['pe_ltp'] ?? null,
+            ];
+        }
+
+        return [
+            'status' => 'success',
+            'kite' => [
+                'enabled' => !empty($streamTrades) && !empty($tokenSet),
+                'api_key' => $creds['api_key'],
+                'access_token' => $creds['access_token'],
+                'ws_url' => 'wss://ws.kite.trade',
+            ],
+            'trades' => $streamTrades,
+            'tokens' => array_map('intval', array_keys($tokenSet)),
+        ];
+    }
+
+    /**
+     * Resolve active Zerodha Kite API credentials and auth headers if connected.
+     */
+    protected function getActiveKiteCredentials(User $user): ?array
     {
         $integration = ZerodhaIntegration::where('user_id', $user->id)->first();
         if (!$integration || !$integration->is_connected || $integration->is_demo || empty($integration->access_token)) {
-            return [];
+            return null;
         }
 
         $apiKey = $integration->api_key ?: config('services.zerodha.api_key');
         if (empty($apiKey)) {
+            return null;
+        }
+
+        return [
+            'api_key' => $apiKey,
+            'access_token' => $integration->access_token,
+            'headers' => [
+                'X-Kite-Version' => '3',
+                'Authorization' => "token {$apiKey}:{$integration->access_token}",
+                'Accept' => 'application/json',
+            ],
+        ];
+    }
+
+    /**
+     * Attempt to fetch real-time LTP directly from Zerodha Kite Connect (/quote/ltp or /portfolio/positions).
+     * Never clears stored tokens or throws on session expiration so NSE fallback always runs cleanly.
+     */
+    protected function resolveViaZerodhaKite(User $user, Collection $trades, bool $forceRefresh, bool $requireTokens = false): array
+    {
+        $creds = $this->getActiveKiteCredentials($user);
+        if (!$creds) {
             return [];
         }
 
-        $headers = [
-            'X-Kite-Version' => '3',
-            'Authorization' => "token {$apiKey}:{$integration->access_token}",
-            'Accept' => 'application/json',
-        ];
-
+        $headers = $creds['headers'];
         $resolved = [];
 
         try {
             // If we already cached exact instrument tokens/symbols for all eligible single-leg trades
             // and this account has /quote/ltp permission, hit ultra-fast /quote/ltp
             $quoteForbiddenKey = "live_pnl_kite_quote_forbidden_{$user->id}";
-            if (!Cache::get($quoteForbiddenKey)) {
+            if (!$requireTokens && !Cache::get($quoteForbiddenKey)) {
                 $instrumentKeys = [];
                 $tradeKeyMap = [];
                 foreach ($trades as $trade) {
@@ -187,7 +312,7 @@ class LivePnlService
                 }
             }
 
-            // Otherwise fetch /portfolio/positions (cached for 2s unless forced) to discover symbols & live last_price
+            // Otherwise fetch /portfolio/positions (cached for 2s unless forced) to discover symbols, tokens & live last_price
             $cacheKey = "live_pnl_kite_positions_{$user->id}";
             if ($forceRefresh) {
                 Cache::forget($cacheKey);
@@ -242,6 +367,9 @@ class LivePnlService
                             'ltp' => round($ceMatch['last_price'] + $peMatch['last_price'], 2),
                             'ce_ltp' => round($ceMatch['last_price'], 2),
                             'pe_ltp' => round($peMatch['last_price'], 2),
+                            'ce_instrument_token' => !empty($ceMatch['raw']['instrument_token']) ? (int) $ceMatch['raw']['instrument_token'] : null,
+                            'pe_instrument_token' => !empty($peMatch['raw']['instrument_token']) ? (int) $peMatch['raw']['instrument_token'] : null,
+                            'exchange' => strtoupper((string) ($ceMatch['raw']['exchange'] ?? 'NFO')),
                             'expiry_used' => $this->extractExpiryFromKiteSymbol($ceSym),
                             'source' => 'zerodha_kite',
                         ];
@@ -257,6 +385,8 @@ class LivePnlService
                     $resolved[$trade->id] = [
                         'ltp' => round($match['last_price'], 2),
                         'tradingsymbol' => $sym !== '' ? $sym : null,
+                        'instrument_token' => !empty($match['raw']['instrument_token']) ? (int) $match['raw']['instrument_token'] : null,
+                        'exchange' => strtoupper((string) ($match['raw']['exchange'] ?? 'NFO')),
                         'expiry_used' => $sym !== '' ? $this->extractExpiryFromKiteSymbol($sym) : null,
                         'source' => 'zerodha_kite',
                     ];
