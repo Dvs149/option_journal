@@ -245,16 +245,81 @@ export const getISODateRangeForFilter = (filterType, customFrom, customTo) => {
   }
 };
 
+const VALID_FILTER_KEYS = new Set([
+  'today',
+  'yesterday',
+  'tomorrow',
+  'next_working_day',
+  'this_week',
+  'week_1',
+  '1st_week',
+  'week_2',
+  '2nd_week',
+  'week_3',
+  '3rd_week',
+  'week_4',
+  '4th_week',
+  'week_5',
+  '5th_week',
+  'this_month',
+  'last_month',
+  'this_year',
+  'all',
+  'custom',
+]);
+
+function getFilterStorageKey() {
+  try {
+    const rawUser = localStorage.getItem('tj_user');
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser);
+      if (parsed && parsed.id) {
+        return `tj_date_filter_${parsed.id}`;
+      }
+    }
+  } catch {}
+  return 'tj_date_filter';
+}
+
+function loadSavedFilterState(defaultFrom, defaultTo) {
+  try {
+    const key = getFilterStorageKey();
+    const raw = localStorage.getItem(key) || localStorage.getItem('tj_date_filter');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const savedFilter = parsed?.filter;
+      if (VALID_FILTER_KEYS.has(savedFilter)) {
+        const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+        const customFrom = isoRe.test(String(parsed?.customFrom || '')) ? parsed.customFrom : defaultFrom;
+        const customTo = isoRe.test(String(parsed?.customTo || '')) ? parsed.customTo : defaultTo;
+        return { filter: savedFilter, customFrom, customTo };
+      }
+    }
+  } catch {}
+  return { filter: 'this_month', customFrom: defaultFrom, customTo: defaultTo };
+}
+
+function persistFilterState(nextState) {
+  try {
+    const key = getFilterStorageKey();
+    const payload = JSON.stringify(nextState);
+    localStorage.setItem(key, payload);
+    localStorage.setItem('tj_date_filter', payload);
+  } catch {}
+}
+
 export function FilterProvider({ children }) {
   const now = new Date();
-  const initialStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const initialEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const initialStart = formatDateISO(new Date(now.getFullYear(), now.getMonth(), 1));
+  const initialEnd = formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
 
-  const [filter, setFilter] = useState('this_month');
-  const [customFrom, setCustomFrom] = useState(formatDateISO(initialStart));
-  const [customTo, setCustomTo] = useState(formatDateISO(initialEnd));
-  const [dateRangeDisplay, setDateRangeDisplay] = useState(
-    `${formatDisplayDate(initialStart)} - ${formatDisplayDate(initialEnd)}`
+  const [initialState] = useState(() => loadSavedFilterState(initialStart, initialEnd));
+
+  const [filter, setFilter] = useState(initialState.filter);
+  const [customFrom, setCustomFrom] = useState(initialState.customFrom);
+  const [customTo, setCustomTo] = useState(initialState.customTo);
+  const [dateRangeDisplay, setDateRangeDisplay] = useState(() =>
+    getDisplayDateRangeForFilter(initialState.filter, initialState.customFrom, initialState.customTo)
   );
 
   const [fromDate, toDate] = useMemo(() => {
@@ -263,6 +328,7 @@ export function FilterProvider({ children }) {
 
   const updateFilter = (newFilter) => {
     setFilter(newFilter);
+    persistFilterState({ filter: newFilter, customFrom, customTo });
     if (newFilter !== 'custom') {
       setDateRangeDisplay(getDisplayDateRangeForFilter(newFilter, customFrom, customTo));
     }
@@ -272,6 +338,7 @@ export function FilterProvider({ children }) {
     setCustomFrom(from);
     setCustomTo(to);
     setFilter('custom');
+    persistFilterState({ filter: 'custom', customFrom: from, customTo: to });
     setDateRangeDisplay(getDisplayDateRangeForFilter('custom', from, to));
   };
 
