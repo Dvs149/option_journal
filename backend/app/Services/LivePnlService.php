@@ -145,16 +145,70 @@ class LivePnlService
                     'enabled' => false,
                 ],
                 'trades' => [],
+                'fallback_positions' => (object) [],
+                'total_open_count' => $eligibleTrades->count(),
                 'tokens' => [],
             ];
         }
 
+        $today = Carbon::today('Asia/Kolkata');
         $kiteMatches = $this->resolveViaZerodhaKite($user, $eligibleTrades, true, true);
+        $ocChains = [];
         $streamTrades = [];
+        $fallbackPositions = [];
         $tokenSet = [];
 
         foreach ($eligibleTrades as $trade) {
             $match = $kiteMatches[$trade->id] ?? null;
+
+            // Manual / non-Kite-position trades: resolve instrument_token via Kite NFO/BFO instruments dump
+            // and fetch Option Chain quote as initial LTP (or fallback if no Kite token exists)
+            if (!$match) {
+                $ocQuote = $this->resolveViaOptionChain($trade, $today, false, $ocChains);
+                $optTypeCheck = strtoupper((string) ($trade->option_type ?? 'CE'));
+                $indexCheck = $this->normalizeIndexName($trade->index_name);
+                $strikeCheck = (float) ($trade->strike_price ?? 0);
+                $expCheck = $trade->expiry_date ? Carbon::parse($trade->expiry_date, 'Asia/Kolkata')->toDateString() : null;
+
+                if ($optTypeCheck === 'BOTH') {
+                    $ceDump = $this->resolveInstrumentViaKiteDump($indexCheck, $expCheck, $strikeCheck, 'CE');
+                    $peDump = $this->resolveInstrumentViaKiteDump($indexCheck, $expCheck, $strikeCheck, 'PE');
+                    if ($ceDump && $peDump) {
+                        $match = [
+                            'ltp' => $ocQuote['ltp'] ?? null,
+                            'ce_ltp' => $ocQuote['ce_ltp'] ?? null,
+                            'pe_ltp' => $ocQuote['pe_ltp'] ?? null,
+                            'ce_instrument_token' => $ceDump['instrument_token'],
+                            'pe_instrument_token' => $peDump['instrument_token'],
+                            'exchange' => $ceDump['exchange'],
+                            'expiry_used' => $ceDump['expiry_used'] ?? ($ocQuote['expiry_used'] ?? $expCheck),
+                            'source' => 'zerodha_kite',
+                        ];
+                    }
+                } else {
+                    $dumpMatch = $this->resolveInstrumentViaKiteDump($indexCheck, $expCheck, $strikeCheck, $optTypeCheck);
+                    if ($dumpMatch) {
+                        $match = [
+                            'ltp' => $ocQuote['ltp'] ?? null,
+                            'tradingsymbol' => $dumpMatch['tradingsymbol'],
+                            'instrument_token' => $dumpMatch['instrument_token'],
+                            'exchange' => $dumpMatch['exchange'],
+                            'expiry_used' => $dumpMatch['expiry_used'] ?? ($ocQuote['expiry_used'] ?? $expCheck),
+                            'source' => 'zerodha_kite',
+                        ];
+                    }
+                }
+
+                if (!$match && $ocQuote) {
+                    $computedFallback = $this->computeTradeLiveMetrics($trade, $ocQuote);
+                    if ($computedFallback !== null) {
+                        $computedFallback['old_gross_profit'] = round((float) ($trade->gross_profit ?? 0), 2);
+                        $computedFallback['old_gross_loss'] = round((float) ($trade->gross_loss ?? 0), 2);
+                        $fallbackPositions[(string) $trade->id] = $computedFallback;
+                    }
+                }
+            }
+
             if (!$match) {
                 continue;
             }
@@ -227,6 +281,8 @@ class LivePnlService
                 'ws_url' => 'wss://ws.kite.trade',
             ],
             'trades' => $streamTrades,
+            'fallback_positions' => empty($fallbackPositions) ? (object) [] : $fallbackPositions,
+            'total_open_count' => $eligibleTrades->count(),
             'tokens' => array_map('intval', array_keys($tokenSet)),
         ];
     }
@@ -583,6 +639,129 @@ class LivePnlService
             'tradingsymbol' => $quote['tradingsymbol'] ?? null,
             'source' => $quote['source'] ?? 'nse_live',
         ];
+    }
+
+    /**
+     * Resolve an option contract's instrument_token from Zerodha's public daily instruments CSV
+     * so manually entered trades (not yet in Kite /portfolio/positions) can also stream via WS.
+     */
+    protected function resolveInstrumentViaKiteDump(string $indexName, ?string $expiryDate, float $strike, string $optType): ?array
+    {
+        $idx = $this->normalizeIndexName($indexName);
+        $exchange = in_array($idx, ['SENSEX', 'BANKEX'], true) ? 'BFO' : 'NFO';
+        $strikeKey = (string) round($strike);
+        $opt = strtoupper($optType);
+        if (!in_array($opt, ['CE', 'PE'], true) || (float) $strike <= 0) {
+            return null;
+        }
+
+        $map = $this->getKiteOptionInstrumentMap($exchange);
+        if (empty($map)) {
+            return null;
+        }
+
+        $exp = $expiryDate ? Carbon::parse($expiryDate, 'Asia/Kolkata')->toDateString() : null;
+        if ($exp) {
+            $exactKey = "{$idx}|{$exp}|{$strikeKey}|{$opt}";
+            if (isset($map['by_exact'][$exactKey])) {
+                return $map['by_exact'][$exactKey];
+            }
+        }
+
+        // Fall back to nearest active expiry (>= today) if trade's expiry wasn't an exact match
+        $strikeListKey = "{$idx}|{$strikeKey}|{$opt}";
+        $candidates = $map['by_strike'][$strikeListKey] ?? [];
+        if (empty($candidates)) {
+            return null;
+        }
+
+        $todayStr = Carbon::today('Asia/Kolkata')->toDateString();
+        foreach ($candidates as $cand) {
+            if (($cand['expiry_used'] ?? '') >= $todayStr) {
+                return $cand;
+            }
+        }
+
+        return $candidates[0] ?? null;
+    }
+
+    /**
+     * Fetch & cache indexed option instrument tokens from https://api.kite.trade/instruments/{NFO|BFO}.
+     */
+    protected function getKiteOptionInstrumentMap(string $exchange): array
+    {
+        $todayStr = Carbon::today('Asia/Kolkata')->toDateString();
+        $cacheKey = "kite_opt_instruments_{$exchange}_{$todayStr}";
+        $cacheStore = app()->runningUnitTests() ? Cache::store() : Cache::store('file');
+        $cached = $cacheStore->get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
+            $res = Http::timeout(10)->get("https://api.kite.trade/instruments/{$exchange}");
+            if (!$res->successful()) {
+                return [];
+            }
+
+            $body = (string) $res->body();
+            if ($body === '') {
+                return [];
+            }
+
+            $allowedIndices = ['NIFTY' => true, 'BANKNIFTY' => true, 'FINNIFTY' => true, 'MIDCPNIFTY' => true, 'SENSEX' => true, 'BANKEX' => true];
+            $byExact = [];
+            $byStrike = [];
+
+            $lines = preg_split("/\r\n|\n|\r/", $body);
+            foreach ($lines as $i => $line) {
+                if ($i === 0 || $line === '') {
+                    continue;
+                }
+                $cols = str_getcsv($line);
+                if (count($cols) < 12) {
+                    continue;
+                }
+                $instType = strtoupper(trim((string) $cols[9]));
+                if ($instType !== 'CE' && $instType !== 'PE') {
+                    continue;
+                }
+                $name = strtoupper(str_replace(' ', '', trim((string) $cols[3])));
+                if (!isset($allowedIndices[$name])) {
+                    continue;
+                }
+
+                $token = (int) $cols[0];
+                $sym = trim((string) $cols[2]);
+                $exp = trim((string) $cols[5]);
+                $strikeStr = (string) round((float) $cols[6]);
+                $exch = strtoupper(trim((string) $cols[11])) ?: $exchange;
+                if ($token <= 0 || $sym === '' || $exp === '') {
+                    continue;
+                }
+
+                $entry = [
+                    'instrument_token' => $token,
+                    'tradingsymbol' => $sym,
+                    'exchange' => $exch,
+                    'expiry_used' => $exp,
+                ];
+                $byExact["{$name}|{$exp}|{$strikeStr}|{$instType}"] = $entry;
+                $byStrike["{$name}|{$strikeStr}|{$instType}"][] = $entry;
+            }
+
+            foreach ($byStrike as &$list) {
+                usort($list, fn($a, $b) => strcmp($a['expiry_used'], $b['expiry_used']));
+            }
+            unset($list);
+
+            $result = ['by_exact' => $byExact, 'by_strike' => $byStrike];
+            $cacheStore->put($cacheKey, $result, 21600);
+            return $result;
+        } catch (\Throwable $e) {
+            Log::info("LivePnlService Kite {$exchange} instruments fetch skipped: " . $e->getMessage());
+            return [];
+        }
     }
 
     /**

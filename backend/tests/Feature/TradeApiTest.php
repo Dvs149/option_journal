@@ -980,4 +980,158 @@ class TradeApiTest extends TestCase
         $this->assertEquals(13516802, $trades[0]['instrument_token']);
         $this->assertEquals(125.75, $trades[0]['initial_ltp']);
     }
+
+    public function test_live_stream_config_resolves_manual_trade_tokens_and_option_chain_fallback(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->tradingAccounts()->create([
+            'account_name' => 'Primary Test Account',
+            'initial_capital' => 500000.00,
+            'is_default' => true,
+        ]);
+        $token = $user->createToken('test_token')->plainTextToken;
+        $today = \Carbon\Carbon::today('Asia/Kolkata')->toDateString();
+        $expiry = \Carbon\Carbon::today('Asia/Kolkata')->addDays(6)->toDateString();
+
+        \App\Models\ZerodhaIntegration::create([
+            'user_id' => $user->id,
+            'api_key' => 'test_api_key',
+            'api_secret' => 'test_secret',
+            'access_token' => 'live_token_ws_manual',
+            'is_connected' => true,
+            'is_demo' => false,
+        ]);
+
+        // 1. Kite synced trade
+        $kiteTrade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $expiry,
+            'index_name' => 'SENSEX',
+            'trading_type' => 'BTST',
+            'strategy_name' => 'Screenshot Import',
+            'option_type' => 'PE',
+            'strike_price' => 82900,
+            'entry_premium' => 346.20,
+            'avg_entry_price' => 346.20,
+            'quantity' => 300,
+            'open_quantity' => 300,
+            'lots' => 15,
+            'total_charges' => 66.55,
+            'net_pnl' => -66.55,
+            'status' => 'OPEN',
+        ]);
+
+        // 2. Manually created trade NOT in Zerodha /portfolio/positions
+        $manualTrade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $expiry,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'Intraday',
+            'strategy_name' => 'Long Straddle',
+            'option_type' => 'CE',
+            'strike_price' => 25450,
+            'entry_premium' => 165.00,
+            'avg_entry_price' => 165.00,
+            'quantity' => 65,
+            'open_quantity' => 65,
+            'lots' => 1,
+            'total_charges' => 0,
+            'net_pnl' => 0,
+            'status' => 'OPEN',
+        ]);
+
+        // 3. Another manual trade whose token isn't in Kite CSV, falling back cleanly via Option Chain
+        $fallbackManualTrade = $user->trades()->create([
+            'trading_account_id' => $account->id,
+            'trade_date' => $today,
+            'expiry_date' => $expiry,
+            'index_name' => 'NIFTY',
+            'trading_type' => 'Intraday',
+            'strategy_name' => 'Manual Trade',
+            'option_type' => 'PE',
+            'strike_price' => 25500,
+            'entry_premium' => 120.00,
+            'avg_entry_price' => 120.00,
+            'quantity' => 65,
+            'open_quantity' => 65,
+            'lots' => 1,
+            'total_charges' => 0,
+            'net_pnl' => 0,
+            'status' => 'OPEN',
+        ]);
+
+        $nfoCsv = implode("\n", [
+            'instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange',
+            "16392962,64035,NIFTY26DEC25450CE,\"NIFTY\",0,{$expiry},25450,0.05,65,CE,NFO-OPT,NFO",
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'https://api.kite.trade/portfolio/positions' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'success',
+                'data' => [
+                    'net' => [
+                        [
+                            'tradingsymbol' => 'SENSEX26D2482900PE',
+                            'exchange' => 'BFO',
+                            'instrument_token' => 211213317,
+                            'quantity' => 300,
+                            'average_price' => 346.20,
+                            'last_price' => 370.75,
+                            'pnl' => 7365.00,
+                        ],
+                    ],
+                ],
+            ], 200),
+            'https://api.kite.trade/instruments/NFO' => \Illuminate\Support\Facades\Http::response($nfoCsv, 200),
+        ]);
+
+        $mockOptionChain = \Mockery::mock(\App\Services\OptionChainService::class);
+        $mockOptionChain->shouldReceive('getOptionChain')
+            ->with('NIFTY', $expiry, false)
+            ->andReturn([
+                'success' => true,
+                'source' => 'NSE_REAL_LIVE',
+                'spot_price' => 25443.95,
+                'selected_expiry' => $expiry,
+                'chain' => [
+                    [
+                        'strike_price' => 25450,
+                        'call' => ['ltp' => 164.75, 'change' => -11.15, 'change_pct' => -6.34],
+                        'put' => ['ltp' => 150.00, 'change' => 0, 'change_pct' => 0],
+                    ],
+                    [
+                        'strike_price' => 25500,
+                        'call' => ['ltp' => 110.00, 'change' => 0, 'change_pct' => 0],
+                        'put' => ['ltp' => 132.50, 'change' => 12.50, 'change_pct' => 10.42],
+                    ],
+                ],
+            ]);
+        $this->app->instance(\App\Services\OptionChainService::class, $mockOptionChain);
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+            ->getJson('/api/trades/live-stream-config');
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'total_open_count' => 3,
+                'kite' => [
+                    'enabled' => true,
+                ],
+                'tokens' => [211213317, 16392962],
+            ]);
+
+        $tradesById = collect($res->json('trades'))->keyBy('trade_id');
+        $this->assertTrue($tradesById->has($kiteTrade->id));
+        $this->assertTrue($tradesById->has($manualTrade->id));
+        $this->assertEquals(16392962, $tradesById[$manualTrade->id]['instrument_token']);
+        $this->assertEquals(164.75, $tradesById[$manualTrade->id]['initial_ltp']);
+
+        $fallbackPositions = $res->json('fallback_positions');
+        $this->assertArrayHasKey((string) $fallbackManualTrade->id, $fallbackPositions);
+        $this->assertEquals(132.50, $fallbackPositions[(string) $fallbackManualTrade->id]['ltp']);
+    }
 }

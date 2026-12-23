@@ -119,6 +119,7 @@ function buildStreamQuery(params = {}) {
 
 function computeClientPayload(session) {
   const trades = session.trades || [];
+  const fallbackPositions = session.fallbackPositions || {};
   const ltpMap = session.upstream ? session.upstream.ltpByToken : session.localLtpMap;
   const positions = {};
   let totalUnrealizedPnl = 0;
@@ -126,6 +127,21 @@ function computeClientPayload(session) {
   let grossLossDelta = 0;
   let netPnlDelta = 0;
   let resolvedCount = 0;
+
+  // Include non-WS fallback positions (e.g. Option Chain resolved trades without a Kite token)
+  Object.entries(fallbackPositions).forEach(([tid, fb]) => {
+    if (!fb) return;
+    positions[String(tid)] = { ...fb };
+    resolvedCount += 1;
+    const unr = Number(fb.unrealized_pnl || 0);
+    const liveGross = Number(fb.live_gross_pnl || 0);
+    const oldGP = Number(fb.old_gross_profit || 0);
+    const oldGL = Number(fb.old_gross_loss || 0);
+    totalUnrealizedPnl += unr;
+    netPnlDelta += unr;
+    grossProfitDelta += (liveGross >= 0 ? liveGross : 0) - oldGP;
+    grossLossDelta += (liveGross < 0 ? Math.abs(liveGross) : 0) - oldGL;
+  });
 
   for (const t of trades) {
     const openQty = Number(t.open_quantity || 0);
@@ -214,7 +230,7 @@ function computeClientPayload(session) {
     source: 'zerodha_ws',
     positions,
     summary: {
-      open_count: trades.length,
+      open_count: Math.max(Number(session.totalOpenCount || 0), trades.length + Object.keys(fallbackPositions).length),
       resolved_count: resolvedCount,
       total_unrealized_pnl: round2(totalUnrealizedPnl),
       gross_profit_delta: round2(grossProfitDelta),
@@ -461,6 +477,8 @@ class ClientSession {
     this.bearerToken = null;
     this.params = {};
     this.trades = [];
+    this.fallbackPositions = {};
+    this.totalOpenCount = 0;
     this.tokens = [];
     this.localLtpMap = new Map();
     this.upstream = null;
@@ -501,6 +519,13 @@ class ClientSession {
       if (this.closed) return;
 
       this.trades = Array.isArray(cfg.trades) ? cfg.trades : [];
+      this.fallbackPositions =
+        cfg.fallback_positions && typeof cfg.fallback_positions === 'object' && !Array.isArray(cfg.fallback_positions)
+          ? cfg.fallback_positions
+          : {};
+      this.totalOpenCount = Number(
+        cfg.total_open_count ?? (this.trades.length + Object.keys(this.fallbackPositions).length)
+      );
       this.tokens = Array.isArray(cfg.tokens) ? cfg.tokens.map(Number) : [];
 
       if (!cfg?.kite?.enabled || !cfg.kite.api_key || !cfg.kite.access_token || this.tokens.length === 0) {
