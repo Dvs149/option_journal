@@ -1152,15 +1152,42 @@ class ZerodhaKiteService
     public function syncTodayOrdersToJournal(User $user): array
     {
         $integration = ZerodhaIntegration::where('user_id', $user->id)->first();
-        if (!$integration || !$integration->is_connected) {
+        $kiteApiKey = $integration?->api_key ?: config('services.zerodha.api_key');
+        $loginUrl = !empty($kiteApiKey) && $kiteApiKey !== 'DEMO_KITE_KEY'
+            ? "https://kite.zerodha.com/connect/login?v=3&api_key={$kiteApiKey}"
+            : null;
+
+        if (!$integration || (!$integration->is_connected && empty($integration->api_key))) {
             return [
                 'status' => 'error',
+                'is_authenticated' => false,
+                'login_url' => $loginUrl,
                 'message' => 'Zerodha Kite is not connected. Please connect Kite first.',
                 'synced_count' => 0,
             ];
         }
 
+        if (!$integration->is_demo && (!$integration->is_connected || empty($integration->access_token))) {
+            return [
+                'status' => 'needs_auth',
+                'is_authenticated' => false,
+                'login_url' => $loginUrl,
+                'message' => 'Zerodha Kite daily session login required. Please log in to sync orders.',
+                'synced_count' => 0,
+            ];
+        }
+
         $details = $this->getAllDetails($user);
+        if (($details['status'] ?? '') === 'needs_auth') {
+            return [
+                'status' => 'needs_auth',
+                'is_authenticated' => false,
+                'login_url' => $details['login_url'] ?? $loginUrl,
+                'message' => $details['message'] ?? 'Zerodha Kite daily session login required. Please log in to sync orders.',
+                'synced_count' => 0,
+            ];
+        }
+
         $allOrders = $details['orders'] ?? [];
 
         // Filter COMPLETE / EXECUTED orders only

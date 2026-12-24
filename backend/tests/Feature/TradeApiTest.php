@@ -1134,4 +1134,52 @@ class TradeApiTest extends TestCase
         $this->assertArrayHasKey((string) $fallbackManualTrade->id, $fallbackPositions);
         $this->assertEquals(132.50, $fallbackPositions[(string) $fallbackManualTrade->id]['ltp']);
     }
+
+    public function test_sync_zerodha_returns_needs_auth_with_login_url_when_session_not_logged_in(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test_token')->plainTextToken;
+
+        $integration = \App\Models\ZerodhaIntegration::create([
+            'user_id' => $user->id,
+            'api_key' => 'my_kite_key_123',
+            'api_secret' => 'test_secret',
+            'access_token' => null,
+            'is_connected' => true,
+            'is_demo' => false,
+        ]);
+
+        // Case 1: Empty daily access_token -> must return needs_auth with login_url, never misleading "No executed orders found"
+        $resEmpty = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/zerodha/sync-today-orders');
+
+        $resEmpty->assertStatus(200)
+            ->assertJson([
+                'status' => 'needs_auth',
+                'is_authenticated' => false,
+                'login_url' => 'https://kite.zerodha.com/connect/login?v=3&api_key=my_kite_key_123',
+                'synced_count' => 0,
+            ]);
+
+        // Case 2: Expired token rejected by Kite API with 403 TokenException -> must also return needs_auth
+        $integration->update(['access_token' => 'expired_tok']);
+        \Illuminate\Support\Facades\Http::fake([
+            'https://api.kite.trade/user/margins' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'error',
+                'message' => 'Incorrect api_key or access_token.',
+                'error_type' => 'TokenException',
+            ], 403),
+        ]);
+
+        $resExpired = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/zerodha/sync-today-orders');
+
+        $resExpired->assertStatus(200)
+            ->assertJson([
+                'status' => 'needs_auth',
+                'is_authenticated' => false,
+                'login_url' => 'https://kite.zerodha.com/connect/login?v=3&api_key=my_kite_key_123',
+                'synced_count' => 0,
+            ]);
+    }
 }

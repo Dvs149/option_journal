@@ -34,6 +34,7 @@ import { useToast } from '../context/ToastContext';
 import ZerodhaOrderImportModal from '../components/trades/ZerodhaOrderImportModal';
 import ZerodhaContractNoteModal from '../components/trades/ZerodhaContractNoteModal';
 import ConfirmationModal from '../components/common/ConfirmationModal';
+import { startZerodhaLoginForSync } from '../utils/zerodhaSync';
 
 // Authentic Zerodha Kite Origami Logo SVG (matches Kite brand icon)
 export function KiteIcon({ className = "w-4 h-4 shrink-0" }) {
@@ -240,6 +241,10 @@ export default function Zerodha() {
     try {
       setSyncingOrders(true);
       const res = await api.post('/zerodha/sync-today-orders');
+      if (res.data?.status === 'needs_auth') {
+        startZerodhaLoginForSync({ loginUrl: res.data.login_url, showToast: triggerToast });
+        return;
+      }
       if (res.data?.status === 'success') {
         const count = res.data.synced_count ?? 0;
         triggerToast(res.data.message || 'Orders synced successfully', count > 0 ? 'success' : 'info');

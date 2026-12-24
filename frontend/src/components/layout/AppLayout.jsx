@@ -8,6 +8,7 @@ import { useFilter } from '../../context/FilterContext';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useToast } from '../../context/ToastContext';
 import api from '../../api/client';
+import { consumePendingZerodhaSync } from '../../utils/zerodhaSync';
 
 export default function AppLayout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -52,9 +53,39 @@ export default function AppLayout() {
       showToast('Authenticating Zerodha Kite session...', 'info');
 
       api.post('/zerodha/exchange-token', { request_token: token })
-        .then(() => {
-          showToast('🎉 Logged in with Zerodha! Loading your live portfolio...', 'success');
+        .then(async () => {
           window.dispatchEvent(new CustomEvent('zerodha-authenticated'));
+          const pendingSync = consumePendingZerodhaSync();
+
+          if (pendingSync) {
+            showToast('Logged in with Zerodha! Syncing Zerodha orders...', 'success', 4000);
+            navigate(pendingSync.returnTo || '/trades', { replace: true });
+
+            try {
+              const syncRes = await api.post('/zerodha/sync-today-orders');
+              if (syncRes.data?.status === 'success') {
+                const count = syncRes.data.synced_count ?? 0;
+                showToast(
+                  syncRes.data.message || 'Orders synced successfully',
+                  count > 0 ? 'success' : 'info',
+                  4500
+                );
+                window.dispatchEvent(new Event('trades-updated'));
+                window.dispatchEvent(new CustomEvent('zerodha-orders-synced', { detail: syncRes.data }));
+              } else {
+                showToast(syncRes.data?.message || 'Failed to sync Zerodha orders', 'error');
+              }
+            } catch (syncErr) {
+              console.error('Post-login Zerodha sync error', syncErr);
+              showToast(
+                syncErr.response?.data?.message || syncErr.message || 'Failed to sync Zerodha orders',
+                'error'
+              );
+            }
+            return;
+          }
+
+          showToast('Logged in with Zerodha! Loading your live portfolio...', 'success');
           navigate('/zerodha', { replace: true });
         })
         .catch((err) => {

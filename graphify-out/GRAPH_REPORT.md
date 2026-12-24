@@ -1,16 +1,16 @@
-# Graph Report - option_journal  (2026-12-23)
+# Graph Report - option_journal  (2026-12-24)
 
 ## Corpus Check
-- 268 files · ~369,468 words
+- 269 files · ~370,074 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3257 nodes · 5646 edges · 236 communities (175 shown, 61 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 256 edges (avg confidence: 0.83)
+- 3261 nodes · 5657 edges · 241 communities (171 shown, 70 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 258 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cbb153d0`
+- Built from commit: `47761ebf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -156,16 +156,21 @@
 - [[_COMMUNITY_Community 147|Community 147]]
 - [[_COMMUNITY_Community 160|Community 160]]
 - [[_COMMUNITY_Community 161|Community 161]]
+- [[_COMMUNITY_Community 162|Community 162]]
 - [[_COMMUNITY_Community 163|Community 163]]
 - [[_COMMUNITY_Community 164|Community 164]]
+- [[_COMMUNITY_Community 165|Community 165]]
 - [[_COMMUNITY_Community 166|Community 166]]
 - [[_COMMUNITY_Community 167|Community 167]]
+- [[_COMMUNITY_Community 168|Community 168]]
 - [[_COMMUNITY_Community 169|Community 169]]
 - [[_COMMUNITY_Community 170|Community 170]]
 - [[_COMMUNITY_Community 171|Community 171]]
 - [[_COMMUNITY_Community 172|Community 172]]
+- [[_COMMUNITY_Community 173|Community 173]]
 - [[_COMMUNITY_Community 174|Community 174]]
 - [[_COMMUNITY_Community 175|Community 175]]
+- [[_COMMUNITY_Community 176|Community 176]]
 - [[_COMMUNITY_Community 177|Community 177]]
 - [[_COMMUNITY_Community 178|Community 178]]
 - [[_COMMUNITY_Community 179|Community 179]]
@@ -174,6 +179,7 @@
 - [[_COMMUNITY_Community 204|Community 204]]
 - [[_COMMUNITY_Community 205|Community 205]]
 - [[_COMMUNITY_Community 206|Community 206]]
+- [[_COMMUNITY_Community 207|Community 207]]
 - [[_COMMUNITY_Community 208|Community 208]]
 - [[_COMMUNITY_Community 209|Community 209]]
 - [[_COMMUNITY_Community 210|Community 210]]
@@ -184,6 +190,7 @@
 - [[_COMMUNITY_Community 215|Community 215]]
 - [[_COMMUNITY_Community 216|Community 216]]
 - [[_COMMUNITY_Community 217|Community 217]]
+- [[_COMMUNITY_Community 218|Community 218]]
 - [[_COMMUNITY_Community 220|Community 220]]
 - [[_COMMUNITY_Community 221|Community 221]]
 - [[_COMMUNITY_Community 222|Community 222]]
@@ -199,7 +206,6 @@
 - [[_COMMUNITY_Community 242|Community 242]]
 - [[_COMMUNITY_Community 243|Community 243]]
 - [[_COMMUNITY_Community 244|Community 244]]
-- [[_COMMUNITY_Community 250|Community 250]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `Color` - 66 edges
@@ -216,28 +222,28 @@
 ## Surprising Connections (you probably didn't know these)
 - `2.1 State Management via React Context` --references--> `DropdownOption`  [INFERRED]
   ARCHITECTURE.md → backend/app/Models/DropdownOption.php
+- `3.3 Controller Inventory` --references--> `JournalController`  [INFERRED]
+  ARCHITECTURE.md → backend/app/Http/Controllers/Api/JournalController.php
 - `3.3 Controller Inventory` --references--> `PineScriptController`  [INFERRED]
   ARCHITECTURE.md → backend/app/Http/Controllers/Api/PineScriptController.php
 - `3.3 Controller Inventory` --references--> `CapitalController`  [INFERRED]
   ARCHITECTURE.md → backend/app/Http/Controllers/Api/CapitalController.php
 - `3.3 Controller Inventory` --references--> `DropdownOptionController`  [INFERRED]
   ARCHITECTURE.md → backend/app/Http/Controllers/Api/DropdownOptionController.php
-- `3.3 Controller Inventory` --references--> `BrokerageSettingController`  [INFERRED]
-  ARCHITECTURE.md → backend/app/Http/Controllers/Api/BrokerageSettingController.php
 
-## Communities (236 total, 61 thin omitted)
+## Communities (241 total, 70 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.07
-Nodes (84): 2. Frontend Development Standards (React 19 + Tailwind v4), api, App(), ProtectedRoute(), ErrorBoundary, CompactMetricCard(), MainStatsCard(), AppLayout() (+76 more)
+Cohesion: 0.06
+Nodes (96): 2. Frontend Development Standards (React 19 + Tailwind v4), api, App(), ProtectedRoute(), ErrorBoundary, CompactMetricCard(), MainStatsCard(), AppLayout() (+88 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.21
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+1 more)
+Cohesion: 0.36
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), Illuminate\Database\Schema\Blueprint
 
 ### Community 2 - "Community 2"
-Cohesion: 0.08
-Nodes (17): BrokerageSetting, CapitalTransaction, DropdownOption, IndexLotSize, TradeJournal, TradeScreenshot, TradingAccount, TradingStrategy (+9 more)
+Cohesion: 0.07
+Nodes (20): {closure#3}(), BrokerageSetting, CapitalTransaction, DropdownOption, IndexLotSize, TradeJournal, TradeScreenshot, TradingAccount (+12 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.12
@@ -252,8 +258,8 @@ Cohesion: 0.07
 Nodes (29): 10. ERROR HANDLING AND DEBUGGING, 11. AI DEVELOPMENT BEST PRACTICES, 12. AUTOMATED TESTING AND QUALITY CONTROL, 13. CHANGE MANAGEMENT, 14. FINAL IMPLEMENTATION REPORT, 15. FINAL PRIORITIES, 16. INITIAL PROJECT DOCUMENTATION SETUP, 17. AUTOMATIC DOCUMENTATION MAINTENANCE (+21 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.06
-Nodes (50): frontend/package.json, dependencies, axios, clsx, date-fns, lucide-react, react, react-dom (+42 more)
+Cohesion: 0.18
+Nodes (16): frontend/package.json, devDependencies, tailwindcss, @tailwindcss/vite, @types/react, @types/react-dom, vite, tailwindcss (+8 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.15
@@ -264,36 +270,36 @@ Cohesion: 0.22
 Nodes (8): 1. Executive Summary, 2. Target Audience & Market Domain, 3. Technology Stack & Operational Environment, 4. Key Functional Subsystems, 5. System Constraints & Assumptions, 6. Developer Tooling & Codebase Knowledge Graph (Graphify), Default Ports & Development Servers, PROJECT CONTEXT — TradeJournal
 
 ### Community 12 - "Community 12"
-Cohesion: 0.07
-Nodes (12): 3.3 Controller Inventory, AnalyticsController, CalendarController, DashboardController, JournalController, RiskController, StrategyController, Controller (+4 more)
+Cohesion: 0.10
+Nodes (9): 3.3 Controller Inventory, AnalyticsController, CalendarController, DashboardController, RiskController, StrategyController, Controller, TradingAnalyticsService (+1 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.11
-Nodes (25): backend/package.json, devDependencies, concurrently, laravel-vite-plugin, tailwindcss, @tailwindcss/vite, vite, tailwindcss (+17 more)
+Cohesion: 0.15
+Nodes (19): backend/package.json, devDependencies, concurrently, tailwindcss, @tailwindcss/vite, vite, tailwindcss, @tailwindcss/vite (+11 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.15
 Nodes (12): 1. Feature Status Matrix, 2.1 Dashboard & Visual Analytics, 2.2 Trade Logging Engine (`AddTrade.jsx`), 2.3 All Trades Explorer (`AllTrades.jsx`), 2.4 Trading Journal & Reflection Drawer (`TradingJournal.jsx`), 2.5 Pine Script Manager (`PineScriptManager.jsx`), 2.6 Dynamic Dropdown Manager (`DropdownManager.jsx`), 2.7 Document Generation & Export (`ExportModal.jsx`) (+4 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.19
-Nodes (4): {closure#3}(), TradeController, Trade, DateTimeInterface
+Cohesion: 0.18
+Nodes (5): {closure#3}(), TradeController, Trade, DateTimeInterface, Illuminate\Database\Eloquent\SoftDeletes
 
 ### Community 16 - "Community 16"
 Cohesion: 0.12
 Nodes (15): 1. Overview, 2. Entity-Relationship Diagram, 3.10 `index_lot_sizes`, 3.11 `capital_transactions`, 3.1 `users`, 3.2 `trading_accounts`, 3.3 `trades`, 3.4 `trade_journals` (+7 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.09
-Nodes (10): AuthController, BrokerageSettingController, CapitalController, DropdownOptionController, LotSizeController, ModuleVisibilityController, PineScriptController, PineScript (+2 more)
+Cohesion: 0.08
+Nodes (11): AuthController, BrokerageSettingController, CapitalController, DropdownOptionController, JournalController, LotSizeController, ModuleVisibilityController, PineScriptController (+3 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.10
-Nodes (25): api, token, AuthContext, AuthProvider(), useAuth(), BrokerageContext, BrokerageProvider(), DEFAULT_BROKERAGE_RATES (+17 more)
+Cohesion: 0.11
+Nodes (23): api, token, AuthContext, AuthProvider(), useAuth(), BrokerageContext, BrokerageProvider(), DEFAULT_BROKERAGE_RATES (+15 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.20
-Nodes (12): CompactMetricCard(), MainStatsCard(), MODULE_METADATA, ThemeContext, ThemeProvider(), useTheme(), Dashboard(), COLOR_VARIANTS (+4 more)
+Cohesion: 0.17
+Nodes (15): CompactMetricCard(), MainStatsCard(), MODULE_METADATA, useModules(), ThemeContext, ThemeProvider(), useTheme(), useLivePnl() (+7 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.15
@@ -328,16 +334,16 @@ Cohesion: 0.15
 Nodes (13): 2.1 User Registration, 2.2 User Login, 2.3 Current User Profile, 2.4 User Logout, 2.5 Update Profile, 2.6 Change Password, 2. Authentication Endpoints, code:json ({) (+5 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.08
-Nodes (25): displayedRows, errorRows, [file, setFile], fileInputRef, { getLotSize }, handleCloseAndNavigate(), handleDrop(), handleFileChange() (+17 more)
+Cohesion: 0.07
+Nodes (36): displayedRows, errorRows, [file, setFile], fileInputRef, { getLotSize }, handleCloseAndNavigate(), handleDrop(), handleFileChange() (+28 more)
 
 ### Community 29 - "Community 29"
-Cohesion: 0.08
-Nodes (23): CaseIterable, Decodable, APIClient, EmptyResponse, HTTPMethod, delete, get, patch (+15 more)
+Cohesion: 0.07
+Nodes (28): DateRangeFilter, allTime, custom, lastMonth, thisMonth, thisWeek, thisYear, today (+20 more)
 
 ### Community 30 - "Community 30"
-Cohesion: 0.10
-Nodes (51): Codable, Hashable, Identifiable, AccountLimits, AdvancedAnalyticsResponse, AdvancedComparisons, AdvancedMetrics, CalendarDayItem (+43 more)
+Cohesion: 0.13
+Nodes (41): Codable, Hashable, AccountLimits, AdvancedAnalyticsResponse, AdvancedComparisons, AdvancedMetrics, CalendarDayItem, CalendarDayTrade (+33 more)
 
 ### Community 31 - "Community 31"
 Cohesion: 0.06
@@ -360,12 +366,12 @@ Cohesion: 0.08
 Nodes (3): StoryController, StoryApiTest, Story
 
 ### Community 36 - "Community 36"
-Cohesion: 0.12
-Nodes (16): [1.9.1] - 2026-11-01, Fixed, Fixed, Fixed, Fixed, Fixed, Fixed, Fixed (+8 more)
+Cohesion: 0.08
+Nodes (25): [1.16.3] - 2026-11-13, [1.20.0] - 2026-11-19, [1.9.1] - 2026-11-01, Enhanced, Fixed, Fixed, Fixed, Fixed (+17 more)
 
 ### Community 37 - "Community 37"
-Cohesion: 0.08
-Nodes (32): ConfirmationModal(), useBrokerage(), useDropdown(), useLotSizes(), ToastContext, useToast(), activeEscapeHandlers, handled (+24 more)
+Cohesion: 0.11
+Nodes (25): ConfirmationModal(), useLotSizes(), ToastContext, useToast(), activeEscapeHandlers, handled, useEscapeKey(), AppLayout() (+17 more)
 
 ### Community 38 - "Community 38"
 Cohesion: 0.17
@@ -388,8 +394,8 @@ Cohesion: 0.22
 Nodes (8): 1.1 Large Frontend Bundle Size Warning, 1.2 Storage Symlink for Public Image Access, 1.3 Localhost Port Sandbox Isolation, 1.4 Hardcoded Dark Hex Classes in Legacy Pages, 1.5 DomPDF CSS3 Constraints in PDF Export, 1. Verified Technical Debt & Performance Observations, 2. Resolved Issues, KNOWN ISSUES & TECHNICAL DEBT — TradeJournal
 
 ### Community 43 - "Community 43"
-Cohesion: 0.18
-Nodes (5): {closure#3}(), DatabaseSeeder, LotSizeSeeder, {closure#2}(), Illuminate\Database\Seeder
+Cohesion: 0.11
+Nodes (18): Identifiable, SidebarItem, DailyBarItem, MonthlySummaryRow, CalendarGridCell, CalendarTradeRow, CapitalHistoryRow, makeRow() (+10 more)
 
 ### Community 44 - "Community 44"
 Cohesion: 0.20
@@ -400,8 +406,8 @@ Cohesion: 0.18
 Nodes (17): calc_greeks(), cdf_normal(), fetch_bse_data(), fetch_nse_data(), get_nse_session(), get_yahoo_spot_quote(), main(), parse_date_str() (+9 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.23
-Nodes (11): useFilter(), Navbar(), AnalyticsReports(), CapitalManagement(), EquityCurve(), RiskManagement(), STRATEGY_THEME, StrategyAnalysis() (+3 more)
+Cohesion: 0.13
+Nodes (25): useFilter(), AllTrades(), AnalyticsReports(), CapitalManagement(), EquityCurve(), RiskManagement(), STRATEGY_THEME, StrategyAnalysis() (+17 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.32
@@ -421,19 +427,19 @@ Nodes (4): Priority 0: Stability, Quality Control & Security (Immediate), Priori
 
 ### Community 52 - "Community 52"
 Cohesion: 0.05
-Nodes (7): AuthController, CapitalController, ExportController, StrategyController, CapitalTransaction, TradingStrategy, TradingAnalyticsService
+Nodes (8): AuthController, CapitalController, ExportController, StrategyController, CapitalTransaction, TradingStrategy, DatabaseSeeder, TradingAnalyticsService
 
 ### Community 53 - "Community 53"
 Cohesion: 0.09
 Nodes (4): StrategyDraftController, StrategyDraft, TradeOrder, OrderScreenshotParserService
 
 ### Community 55 - "Community 55"
-Cohesion: 0.10
-Nodes (24): FilterContext, FilterProvider(), formatDateISO(), formatDisplayDate(), getDisplayDateRangeForFilter(), getFilterStorageKey(), getISODateRangeForFilter(), getNextWorkingDay() (+16 more)
+Cohesion: 0.14
+Nodes (19): FilterContext, FilterProvider(), formatDateISO(), formatDisplayDate(), getDisplayDateRangeForFilter(), getFilterStorageKey(), getISODateRangeForFilter(), getMonthWeekRanges() (+11 more)
 
 ### Community 65 - "Community 65"
 Cohesion: 0.09
-Nodes (4): ExportController, ExportService, Barryvdh\DomPDF\Facade\Pdf, Symfony\Component\HttpFoundation\StreamedResponse
+Nodes (5): ExportController, ExportService, Barryvdh\DomPDF\Facade\Pdf, 3. Backend Development Standards (Laravel 12 / PHP 8.3+), Symfony\Component\HttpFoundation\StreamedResponse
 
 ### Community 66 - "Community 66"
 Cohesion: 0.09
@@ -444,28 +450,28 @@ Cohesion: 0.10
 Nodes (19): 1. Prerequisites & Environment Setup, 2. Architecture & Code Conventions, 3. Swift Concurrency & Best Practices, 4. UI Design System Guidelines (Zerodha Kite Dark Theme), 5. Local Networking & App Transport Security (ATS), 6. Testing Strategy, 7. Recommended Daily Workflow, code:bash (open macos/OptionJournal/OptionJournal.xcodeproj) (+11 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.16
-Nodes (7): User, Illuminate\Database\Eloquent\Relations\HasMany, Illuminate\Database\Eloquent\Relations\HasOne, Illuminate\Database\Eloquent\SoftDeletes, Illuminate\Foundation\Auth\User, Illuminate\Notifications\Notifiable, Laravel\Sanctum\HasApiTokens
+Cohesion: 0.11
+Nodes (11): User, UserFactory, Illuminate\Database\Eloquent\Factories\Factory, Illuminate\Database\Eloquent\Relations\HasMany, Illuminate\Database\Eloquent\Relations\HasOne, Illuminate\Foundation\Auth\User, Illuminate\Notifications\Notifiable, Illuminate\Support\Facades\Hash (+3 more)
 
 ### Community 69 - "Community 69"
 Cohesion: 0.06
 Nodes (25): AddTransactionSheet, MetricCard, RecentTradeRow, SummaryStrip, ContentView, SettingsView, MainSplitView, SidebarRow (+17 more)
 
 ### Community 70 - "Community 70"
-Cohesion: 0.12
-Nodes (17): [1.0.0] - 2026-10-30, [1.12.2] - 2026-11-01, [1.15.0] - 2026-11-12, [1.19.0] - 2026-11-19, [1.21.0] - 2026-11-19, [1.23.0] - 2026-11-19, [1.24.0] - 2026-11-25, Added (macOS Native Application - Phase 5) (+9 more)
+Cohesion: 0.09
+Nodes (22): [1.0.0] - 2026-10-30, [1.12.2] - 2026-11-01, [1.15.0] - 2026-11-12, [1.19.0] - 2026-11-19, [1.21.0] - 2026-11-19, [1.22.0] - 2026-11-19, [1.23.0] - 2026-11-19, [1.24.0] - 2026-11-25 (+14 more)
 
 ### Community 71 - "Community 71"
 Cohesion: 0.16
 Nodes (11): App, AppLogoView, PulseWaveformShape, install(), is_loaded(), launchctl(), main(), uninstall() (+3 more)
 
 ### Community 72 - "Community 72"
-Cohesion: 0.07
-Nodes (5): EquityCurveView, CapitalManagementView, Color, BreakdownItem, TradesTableView
+Cohesion: 0.10
+Nodes (4): CapitalManagementView, Color, BreakdownItem, TradesTableView
 
 ### Community 73 - "Community 73"
-Cohesion: 0.32
-Nodes (11): BROKER_OPTIONS, cleanNumber(), DEFAULT_LOT_SIZES, downloadCustomSampleTemplate(), formatExcelDate(), parseCustomRows(), parseKotakNeoRows(), parseKotakNeoScript() (+3 more)
+Cohesion: 0.12
+Nodes (16): dependencies, axios, clsx, date-fns, lucide-react, react, react-dom, react-router-dom (+8 more)
 
 ### Community 74 - "Community 74"
 Cohesion: 0.06
@@ -499,17 +505,13 @@ Nodes (5): RegisterRequest, Backend, Database, Frontend, 🛠 Technology Stack
 Cohesion: 0.14
 Nodes (13): 1. Architectural Philosophy & Principles, 2. High-Level System Architecture, 3.1 Presentation Layer (SwiftUI Views), 3.2 State & Logic Layer (MVVM ViewModels), 3.3 Networking Layer (`URLSession` + Swift Concurrency), 3.4 Security & Credential Storage Layer, 3. Core Architectural Layers, 4. Navigation & Window Architecture (+5 more)
 
-### Community 84 - "Community 84"
-Cohesion: 0.10
-Nodes (5): AnalyticsService, AnalyticsServiceProtocol, DashboardViewModel, DailyRiskRow, RiskViewModel
-
 ### Community 85 - "Community 85"
 Cohesion: 0.14
 Nodes (13): 1. Ensure Backend is Running, 2. Open Project in Xcode, 3. Build & Run, code:block1 (macos/), code:bash (cd backend), code:bash (curl http://127.0.0.1:8000/api/ping), code:bash (open macos/OptionJournal/OptionJournal.xcodeproj), Documentation Directory (+5 more)
 
 ### Community 86 - "Community 86"
-Cohesion: 0.07
-Nodes (15): AppState, DateRangeFilter, allTime, custom, lastMonth, thisMonth, thisWeek, thisYear (+7 more)
+Cohesion: 0.20
+Nodes (3): AuthService, AuthServiceProtocol, AuthViewModel
 
 ### Community 87 - "Community 87"
 Cohesion: 0.11
@@ -519,9 +521,13 @@ Nodes (18): 1. Feature Status Matrix, 2.10 Trading Calendar, Heatmap & Market Ho
 Cohesion: 0.15
 Nodes (12): LocalizedError, GenericErrorResponse, NetworkError, connectionFailed, decodingFailed, emptyResponse, invalidURL, serverError (+4 more)
 
-### Community 91 - "Community 91"
-Cohesion: 0.10
-Nodes (5): AuthResponse, GenericMessageResponse, LoginRequest, User, UserProfileResponse
+### Community 92 - "Community 92"
+Cohesion: 0.14
+Nodes (6): AuthResponse, FlexibleDouble, GenericMessageResponse, LoginRequest, TradingAccount, UserProfileResponse
+
+### Community 93 - "Community 93"
+Cohesion: 0.17
+Nodes (7): BulkImportRequest, BulkImportResponse, BulkTradeItem, CreateTradeRequest, PaginatedTradesResponse, TradeEstimateRequest, TradeEstimateResponse
 
 ### Community 95 - "Community 95"
 Cohesion: 0.28
@@ -559,29 +565,21 @@ Nodes (4): CreatePineScriptRequest, PineScript, PineScriptResponse, PineScriptSt
 Cohesion: 0.12
 Nodes (7): DropdownOptionItem, DropdownOptionsResponse, ToggleDropdownStatusRequest, SettingsService, SettingsServiceProtocol, DropdownGroupItem, DropdownSettingsViewModel
 
-### Community 110 - "Community 110"
-Cohesion: 0.27
-Nodes (3): CalendarGridCell, CalendarTradeRow, CalendarViewModel
-
 ### Community 113 - "Community 113"
-Cohesion: 0.20
-Nodes (9): 1. Core Guiding Principles, 3. Backend Development Standards (Laravel 12 / PHP 8.3+), 4. Database Safety Rules, 5. Security Checklist, 6. Change Management & Risk Assessment, 7. Automatic Documentation Maintenance, 8. Codebase Dependency Analysis with Graphify, DEVELOPMENT RULES & CODING STANDARDS — TradeJournal (+1 more)
+Cohesion: 0.22
+Nodes (8): 1. Core Guiding Principles, 4. Database Safety Rules, 5. Security Checklist, 6. Change Management & Risk Assessment, 7. Automatic Documentation Maintenance, 8. Codebase Dependency Analysis with Graphify, DEVELOPMENT RULES & CODING STANDARDS — TradeJournal, Query Guidelines for Developers & AI Agents
 
 ### Community 114 - "Community 114"
 Cohesion: 0.33
 Nodes (4): Field, login, password, LoginView
 
 ### Community 116 - "Community 116"
-Cohesion: 0.06
-Nodes (6): LotSizeController, TradeController, IndexLotSize, DatabaseSeeder, LotSizeSeeder, TradingCalculationService
+Cohesion: 0.07
+Nodes (5): LotSizeController, TradeController, IndexLotSize, LotSizeSeeder, TradingCalculationService
 
 ### Community 118 - "Community 118"
 Cohesion: 0.11
 Nodes (19): [1.6.0] - 2026-10-31, Added, Added, Added, Added, Added, Added, Added (+11 more)
-
-### Community 119 - "Community 119"
-Cohesion: 0.22
-Nodes (9): [1.16.1] - 2026-11-13, [1.16.2] - 2026-11-13, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced (+1 more)
 
 ### Community 120 - "Community 120"
 Cohesion: 0.16
@@ -604,8 +602,8 @@ Cohesion: 0.22
 Nodes (3): {closure#1}(), {closure#1}(), Illuminate\Database\Migrations\Migration
 
 ### Community 129 - "Community 129"
-Cohesion: 0.40
-Nodes (5): [1.22.0] - 2026-11-19, Added & UI, Added & UI, Added & UI, Added & UI
+Cohesion: 0.22
+Nodes (3): AppState, ObservableObject, PreferencesManager
 
 ### Community 130 - "Community 130"
 Cohesion: 0.06
@@ -615,21 +613,25 @@ Nodes (34): [1.2.0] - 2026-10-30, [1.7.0] - 2026-10-31, Added, Added, Added, Add
 Cohesion: 0.50
 Nodes (3): info, author, version
 
-### Community 143 - "Community 143"
-Cohesion: 0.15
-Nodes (6): CapitalService, CapitalServiceProtocol, CapitalHistoryRow, CapitalManagementViewModel, makeRow(), PositionSizeRow
+### Community 140 - "Community 140"
+Cohesion: 0.22
+Nodes (3): {closure#1}(), {closure#1}(), Illuminate\Support\Facades\Schema
 
 ### Community 144 - "Community 144"
 Cohesion: 0.09
 Nodes (22): [1.12.0] - 2026-11-01, Added & Imported, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced (+14 more)
 
-### Community 163 - "Community 163"
-Cohesion: 0.22
-Nodes (3): {closure#1}(), {closure#1}(), Illuminate\Support\Facades\Schema
+### Community 145 - "Community 145"
+Cohesion: 0.29
+Nodes (8): laravel-vite-plugin, backend/vite.config.js, @vitejs/plugin-react, frontend/vite.config.js, laravel-vite-plugin, ref_tailwindcss_vite, ref_vite, @vitejs/plugin-react
 
-### Community 166 - "Community 166"
-Cohesion: 0.18
-Nodes (14): getMonthWeekRanges(), useLivePnl(), AllTrades(), formatJournalEntry(), getTradeScreenshots(), resolveScreenshot(), TradingJournal(), KiteIcon() (+6 more)
+### Community 162 - "Community 162"
+Cohesion: 0.11
+Nodes (13): useBrokerage(), useDropdown(), AddTrade(), Settings(), StrategyBuilder(), POPULAR_INDICES, POPULAR_STOCKS, EditTradeModal() (+5 more)
+
+### Community 168 - "Community 168"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 169 - "Community 169"
 Cohesion: 0.14
@@ -676,16 +678,20 @@ Cohesion: 0.18
 Nodes (13): 4.1 List Trades, 4.2 Create Trade, 4.3 Get Single Trade, 4.4 Update Trade, 4.5 Delete Trade, 4.6 All Filtered IDs & Cross-Page Totals, 4.6 Bulk Operations, 4.7 Order Execution Operations (Partial Exits & Scaling) (+5 more)
 
 ### Community 213 - "Community 213"
-Cohesion: 0.13
-Nodes (15): [1.16.0] - 2026-11-13, [1.16.3] - 2026-11-13, [1.20.0] - 2026-11-19, Added, Enhanced, Enhanced, Enhanced, Enhanced (+7 more)
+Cohesion: 0.33
+Nodes (6): [1.16.0] - 2026-11-13, Added, Enhanced, Enhanced, Enhanced, Enhanced
 
 ### Community 214 - "Community 214"
 Cohesion: 0.11
 Nodes (18): [1.13.0] - 2026-11-10, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced (+10 more)
 
 ### Community 215 - "Community 215"
-Cohesion: 0.11
-Nodes (21): CePePerformanceDonutCard, CumulativeEquityChartCard, DailyPnlChartCard, DailyPnlTooltipView, DashboardCardModifier, DashboardPalette, DonutRingWidget, DonutSlice (+13 more)
+Cohesion: 0.06
+Nodes (25): CePePerformanceDonutCard, CumulativeEquityChartCard, DailyPnlChartCard, DailyPnlTooltipView, DashboardCardModifier, DashboardNumberFormatter, DashboardPalette, DashboardView (+17 more)
+
+### Community 217 - "Community 217"
+Cohesion: 0.50
+Nodes (4): scripts, build, dev, preview
 
 ### Community 221 - "Community 221"
 Cohesion: 0.40
@@ -695,38 +701,26 @@ Nodes (4): chat.tools.terminal.autoApprove, /^git add \\. && git commit -m \"Upd
 Cohesion: 0.11
 Nodes (18): [1.15.1] - 2026-11-12, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced (+10 more)
 
-### Community 226 - "Community 226"
-Cohesion: 0.32
-Nodes (3): AnalyticsReportsViewModel, DailyBarItem, MonthlySummaryRow
-
 ### Community 228 - "Community 228"
 Cohesion: 0.16
 Nodes (22): Stories(), COVER_COLORS, POPULAR_CATEGORIES, StoryFormModal(), StoryReaderModal(), THEMES, cleanStorySummary(), extractFirstImageUrl() (+14 more)
 
 ### Community 232 - "Community 232"
-Cohesion: 0.18
-Nodes (11): [1.15.2] - 2026-11-13, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced, Fixed & Enhanced (+3 more)
+Cohesion: 0.10
+Nodes (20): [1.15.2] - 2026-11-13, [1.16.1] - 2026-11-13, [1.16.2] - 2026-11-13, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced, Added & Enhanced (+12 more)
 
 ### Community 235 - "Community 235"
 Cohesion: 0.50
 Nodes (4): 7.1 List Journal Entries, 7.2 Update Journal Record, 7. Trading Journal Endpoints, code:json ({)
 
-### Community 236 - "Community 236"
-Cohesion: 0.28
-Nodes (4): CapitalTransactionItem, DailyEquityRow, EquityCurveViewModel, YearlyPerformanceRow
-
 ### Community 244 - "Community 244"
 Cohesion: 0.43
 Nodes (5): calculateBlackScholes(), generatePayoffCurve(), impliedVolatility(), standardNormalCdf(), standardNormalPdf()
 
-### Community 250 - "Community 250"
-Cohesion: 0.38
-Nodes (3): UserFactory, Illuminate\Database\Eloquent\Factories\Factory, static
-
 ## Knowledge Gaps
 - **875 isolated node(s):** `get`, `post`, `put`, `delete`, `patch` (+870 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **61 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -738,9 +732,9 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `get`, `post`, `put` to the rest of the system?**
   _883 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.07301587301587302 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0628714419768533 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.08470588235294117 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06830601092896176 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
   _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
 - **Should `Community 4` be split into smaller, more focused modules?**

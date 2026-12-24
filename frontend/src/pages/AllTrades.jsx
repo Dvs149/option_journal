@@ -64,6 +64,7 @@ import EditOrderModal from '../components/trades/EditOrderModal';
 import OptionChainModal from '../components/trades/OptionChainModal';
 import { KiteIcon } from './Zerodha';
 import { getPaginationPages } from '../utils/pagination';
+import { startZerodhaLoginForSync } from '../utils/zerodhaSync';
 import * as XLSX from 'xlsx';
 
 // Helper to resolve individual CE and PE leg prices
@@ -256,6 +257,10 @@ export default function AllTrades() {
     try {
       setSyncingZerodha(true);
       const res = await api.post('/zerodha/sync-today-orders');
+      if (res.data?.status === 'needs_auth') {
+        startZerodhaLoginForSync({ loginUrl: res.data.login_url, showToast, navigate });
+        return;
+      }
       if (res.data?.status === 'success') {
         const count = res.data.synced_count ?? 0;
         showToast(res.data.message || 'Orders synced successfully', count > 0 ? 'success' : 'info');
@@ -288,6 +293,17 @@ export default function AllTrades() {
   // Fetch Trades and summary stats whenever date filters or category filters change
   useEffect(() => {
     fetchTrades();
+  }, [filter, fromDate, toDate, customFrom, customTo, selectedIndex, selectedTradingType, selectedOption, selectedStrategy, statusFilter, page, perPage, sortBy, sortOrder]);
+
+  // Refresh trades immediately when post-login auto-sync completes
+  useEffect(() => {
+    const handleSynced = (ev) => {
+      if ((ev?.detail?.synced_count ?? 0) > 0) {
+        fetchTrades();
+      }
+    };
+    window.addEventListener('zerodha-orders-synced', handleSynced);
+    return () => window.removeEventListener('zerodha-orders-synced', handleSynced);
   }, [filter, fromDate, toDate, customFrom, customTo, selectedIndex, selectedTradingType, selectedOption, selectedStrategy, statusFilter, page, perPage, sortBy, sortOrder]);
 
   const fetchStats = async () => {
