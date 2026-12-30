@@ -1504,8 +1504,8 @@
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/frontend/index.html": {
-    "mtime": 1793364531.0124545,
-    "ast_hash": "30ee2ef15b9a776b9de57aa986cb31ee",
+    "mtime": 1798594499.2037907,
+    "ast_hash": "e5031a1e188c148dce5a146b9a1b4d91",
     "semantic_hash": ""
   },
   "/Users/divyeshlunagariya/mern/option_journal/.agents/workflows/graphify.md": {
@@ -2271,6 +2271,16 @@
   "/Users/divyeshlunagariya/mern/option_journal/frontend/src/utils/zerodhaSync.js": {
     "mtime": 1798083770.5419376,
     "ast_hash": "8a3b1bb823b5105fdad9d9363e449b5b",
+    "semantic_hash": ""
+  },
+  "/Users/divyeshlunagariya/mern/option_journal/frontend/public/favicon-32.png": {
+    "mtime": 1798594514.774904,
+    "ast_hash": "6b06b7984dd1e0c447b19bb5d0bf892f",
+    "semantic_hash": ""
+  },
+  "/Users/divyeshlunagariya/mern/option_journal/frontend/public/logo.svg": {
+    "mtime": 1798594499.1569564,
+    "ast_hash": "fb224482ebba18171ff5b37c29d5dddd",
     "semantic_hash": ""
   }
 }
