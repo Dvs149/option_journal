@@ -64,19 +64,26 @@ function sendWsPong(socket, payloadBuf) {
   }
 }
 
-function fetchBackendJson(pathAndQuery, bearerToken) {
+function fetchBackendJson(pathAndQuery, bearerToken, postBody = null) {
   return new Promise((resolve, reject) => {
+    const bodyStr = postBody ? JSON.stringify(postBody) : null;
+    const headers = {
+      Accept: 'application/json',
+      Authorization: `Bearer ${bearerToken}`,
+      Host: `${BACKEND_HOST}:${BACKEND_PORT}`,
+    };
+    if (bodyStr !== null) {
+      headers['Content-Type'] = 'application/json';
+      headers['Content-Length'] = Buffer.byteLength(bodyStr);
+    }
+
     const req = http.request(
       {
         hostname: BACKEND_HOST,
         port: BACKEND_PORT,
         path: pathAndQuery,
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${bearerToken}`,
-          Host: `${BACKEND_HOST}:${BACKEND_PORT}`,
-        },
+        method: bodyStr !== null ? 'POST' : 'GET',
+        headers,
         timeout: 6000,
       },
       (res) => {
@@ -100,6 +107,9 @@ function fetchBackendJson(pathAndQuery, bearerToken) {
       req.destroy(new Error('Backend request timed out'));
     });
     req.on('error', reject);
+    if (bodyStr !== null) {
+      req.write(bodyStr);
+    }
     req.end();
   });
 }
@@ -117,7 +127,52 @@ function buildStreamQuery(params = {}) {
   return qs ? `/api/trades/live-stream-config?${qs}` : '/api/trades/live-stream-config';
 }
 
+function computeBuilderPayload(session) {
+  const ltpMap = session.upstream ? session.upstream.ltpByToken : session.localLtpMap;
+  const spotTok = Number(session.spotToken || 0);
+  const liveSpot = spotTok > 0 ? ltpMap.get(spotTok) : null;
+  const spotPrice = liveSpot > 0 ? round2(liveSpot) : (session.initialSpot != null ? Number(session.initialSpot) : null);
+
+  let spotChange = session.spotChange != null ? Number(session.spotChange) : null;
+  let spotChangePct = session.spotChangePct != null ? Number(session.spotChangePct) : null;
+  if (spotPrice > 0 && session.initialSpot > 0 && spotChange != null) {
+    const prevClose = Number(session.initialSpot) - spotChange;
+    if (prevClose > 0) {
+      spotChange = round2(spotPrice - prevClose);
+      spotChangePct = round2((spotChange / prevClose) * 100);
+    }
+  }
+
+  const legs = {};
+  for (const bl of session.builderLegs || []) {
+    const tok = Number(bl.instrument_token || 0);
+    const live = tok > 0 ? ltpMap.get(tok) : null;
+    const ltp = live > 0 ? round2(live) : (bl.initial_ltp != null ? round2(Number(bl.initial_ltp)) : null);
+    if (ltp == null) continue;
+    legs[String(bl.key)] = {
+      id: bl.id ?? bl.key,
+      ltp,
+      iv: bl.iv ?? null,
+    };
+  }
+
+  return {
+    type: 'builder_live_quotes',
+    status: 'success',
+    timestamp: new Date().toISOString(),
+    source: 'zerodha_ws',
+    symbol: session.builderParams?.symbol || 'NIFTY',
+    spot_price: spotPrice,
+    spot_change: spotChange,
+    spot_change_pct: spotChangePct,
+    legs,
+  };
+}
+
 function computeClientPayload(session) {
+  if (session.mode === 'builder') {
+    return computeBuilderPayload(session);
+  }
   const trades = session.trades || [];
   const fallbackPositions = session.fallbackPositions || {};
   const ltpMap = session.upstream ? session.upstream.ltpByToken : session.localLtpMap;
@@ -279,6 +334,21 @@ class UpstreamKitePool {
         this.exchangeByToken.set(Number(t.pe_instrument_token), exch);
         if (!this.ltpByToken.has(Number(t.pe_instrument_token)) && Number(t.initial_pe_ltp) > 0) {
           this.ltpByToken.set(Number(t.pe_instrument_token), Number(t.initial_pe_ltp));
+        }
+      }
+    }
+    if (session.spotToken && Number(session.initialSpot) > 0) {
+      this.exchangeByToken.set(Number(session.spotToken), String(session.spotExchange || 'NSE').toUpperCase());
+      if (!this.ltpByToken.has(Number(session.spotToken))) {
+        this.ltpByToken.set(Number(session.spotToken), Number(session.initialSpot));
+      }
+    }
+    for (const bl of session.builderLegs || []) {
+      const exch = String(bl.exchange || 'NFO').toUpperCase();
+      if (bl.instrument_token) {
+        this.exchangeByToken.set(Number(bl.instrument_token), exch);
+        if (!this.ltpByToken.has(Number(bl.instrument_token)) && Number(bl.initial_ltp) > 0) {
+          this.ltpByToken.set(Number(bl.instrument_token), Number(bl.initial_ltp));
         }
       }
     }
@@ -515,24 +585,38 @@ class ClientSession {
   async syncConfig() {
     if (this.closed || !this.bearerToken) return;
     try {
-      const cfg = await fetchBackendJson(buildStreamQuery(this.params), this.bearerToken);
+      const cfg = this.mode === 'builder'
+        ? await fetchBackendJson('/api/trades/live-stream-config', this.bearerToken, this.builderParams || { mode: 'builder', legs: [] })
+        : await fetchBackendJson(buildStreamQuery(this.params), this.bearerToken);
       if (this.closed) return;
 
-      this.trades = Array.isArray(cfg.trades) ? cfg.trades : [];
-      this.fallbackPositions =
-        cfg.fallback_positions && typeof cfg.fallback_positions === 'object' && !Array.isArray(cfg.fallback_positions)
-          ? cfg.fallback_positions
-          : {};
-      this.totalOpenCount = Number(
-        cfg.total_open_count ?? (this.trades.length + Object.keys(this.fallbackPositions).length)
-      );
-      this.tokens = Array.isArray(cfg.tokens) ? cfg.tokens.map(Number) : [];
+      if (this.mode === 'builder') {
+        this.builderLegs = Array.isArray(cfg.builder_legs) ? cfg.builder_legs : [];
+        this.spotToken = cfg.spot_token ? Number(cfg.spot_token) : null;
+        this.spotExchange = cfg.spot_exchange || 'NSE';
+        this.initialSpot = cfg.initial_spot != null ? Number(cfg.initial_spot) : null;
+        this.spotChange = cfg.spot_change != null ? Number(cfg.spot_change) : null;
+        this.spotChangePct = cfg.spot_change_pct != null ? Number(cfg.spot_change_pct) : null;
+        this.trades = [];
+        this.fallbackPositions = {};
+        this.tokens = Array.isArray(cfg.tokens) ? cfg.tokens.map(Number) : [];
+      } else {
+        this.trades = Array.isArray(cfg.trades) ? cfg.trades : [];
+        this.fallbackPositions =
+          cfg.fallback_positions && typeof cfg.fallback_positions === 'object' && !Array.isArray(cfg.fallback_positions)
+            ? cfg.fallback_positions
+            : {};
+        this.totalOpenCount = Number(
+          cfg.total_open_count ?? (this.trades.length + Object.keys(this.fallbackPositions).length)
+        );
+        this.tokens = Array.isArray(cfg.tokens) ? cfg.tokens.map(Number) : [];
+      }
 
       if (!cfg?.kite?.enabled || !cfg.kite.api_key || !cfg.kite.access_token || this.tokens.length === 0) {
         this.detachUpstream();
         sendWsJson(this.socket, {
           type: 'ws_fallback',
-          reason: this.trades.length === 0 ? 'no_kite_tokens' : 'kite_disabled',
+          reason: this.tokens.length === 0 ? 'no_kite_tokens' : 'kite_disabled',
         });
         return;
       }
@@ -571,8 +655,21 @@ class ClientSession {
     if (!msg || typeof msg !== 'object') return;
 
     if (msg.type === 'subscribe') {
+      this.mode = 'trades';
       this.bearerToken = msg.token || this.bearerToken;
       this.params = msg.params && typeof msg.params === 'object' ? msg.params : {};
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = setInterval(() => this.syncConfig(), CONFIG_REFRESH_MS);
+      this.syncConfig();
+    } else if (msg.type === 'subscribe_builder') {
+      this.mode = 'builder';
+      this.bearerToken = msg.token || this.bearerToken;
+      this.builderParams = {
+        mode: 'builder',
+        symbol: msg.symbol || 'NIFTY',
+        expiry: msg.expiry || null,
+        legs: Array.isArray(msg.legs) ? msg.legs : [],
+      };
       clearInterval(this.refreshTimer);
       this.refreshTimer = setInterval(() => this.syncConfig(), CONFIG_REFRESH_MS);
       this.syncConfig();
@@ -580,6 +677,14 @@ class ClientSession {
       if (msg.params && typeof msg.params === 'object') {
         this.params = msg.params;
       }
+      this.syncConfig();
+    } else if (msg.type === 'refresh_builder') {
+      this.builderParams = {
+        mode: 'builder',
+        symbol: msg.symbol || this.builderParams?.symbol || 'NIFTY',
+        expiry: msg.expiry !== undefined ? msg.expiry : (this.builderParams?.expiry || null),
+        legs: Array.isArray(msg.legs) ? msg.legs : (this.builderParams?.legs || []),
+      };
       this.syncConfig();
     } else if (msg.type === 'ping') {
       sendWsJson(this.socket, { type: 'pong', ts: Date.now() });

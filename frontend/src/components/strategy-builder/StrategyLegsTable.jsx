@@ -27,6 +27,9 @@ export default function StrategyLegsTable({
   expiryDates = [],
   isBookedPnlVisible = false,
   onToggleBookedPnl,
+  liveSource = null,
+  isLiveActive = false,
+  liveUpdatedAt = null,
 }) {
   // Compute totals
   let totalBooked = 0;
@@ -66,7 +69,13 @@ export default function StrategyLegsTable({
             </span>
           </div>
           <div className="text-slate-700">|</div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" title={liveUpdatedAt ? `Live P&L updated: ${new Date(liveUpdatedAt).toLocaleTimeString()}` : undefined}>
+            {liveSource && (
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${isLiveActive ? 'bg-emerald-400 animate-pulse' : 'bg-emerald-400'}`}
+                title={liveSource === 'zerodha_ws' ? 'Zerodha WebSocket' : liveSource === 'zerodha_kite' ? 'Zerodha Live' : 'NSE Live'}
+              />
+            )}
             <span className="text-slate-400 font-bold">Total P&L:</span>
             <span className={`font-bold text-sm ${totalPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               {totalPnL >= 0 ? '+' : '-'}₹{Math.abs(Math.round(totalPnL)).toLocaleString('en-IN')}

@@ -1182,4 +1182,96 @@ class TradeApiTest extends TestCase
                 'synced_count' => 0,
             ]);
     }
+
+    public function test_strategy_builder_live_quotes_and_ws_stream_config_resolve_spot_and_legs(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test_token')->plainTextToken;
+        $expiry = \Carbon\Carbon::today('Asia/Kolkata')->addDays(5)->toDateString();
+
+        \App\Models\ZerodhaIntegration::create([
+            'user_id' => $user->id,
+            'api_key' => 'test_api_key',
+            'api_secret' => 'test_secret',
+            'access_token' => 'live_token_builder',
+            'is_connected' => true,
+            'is_demo' => false,
+        ]);
+
+        $nfoCsv = implode("\n", [
+            'instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange',
+            "16392001,64001,NIFTY27JAN25300CE,\"NIFTY\",0,{$expiry},25300,0.05,65,CE,NFO-OPT,NFO",
+            "16392002,64002,NIFTY27JAN25250PE,\"NIFTY\",0,{$expiry},25250,0.05,65,PE,NFO-OPT,NFO",
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'https://api.kite.trade/portfolio/positions' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'success',
+                'data' => ['net' => []],
+            ], 200),
+            'https://api.kite.trade/instruments/NFO' => \Illuminate\Support\Facades\Http::response($nfoCsv, 200),
+        ]);
+
+        $mockOptionChain = \Mockery::mock(\App\Services\OptionChainService::class);
+        $mockOptionChain->shouldReceive('getOptionChain')
+            ->with('NIFTY', $expiry, \Mockery::any())
+            ->andReturn([
+                'success' => true,
+                'source' => 'NSE_REAL_LIVE',
+                'spot_price' => 25202.25,
+                'spot_change' => -115.80,
+                'spot_change_pct' => -0.46,
+                'selected_expiry' => $expiry,
+                'chain' => [
+                    [
+                        'strike_price' => 25300,
+                        'call' => ['ltp' => 88.40, 'iv' => 14.1],
+                        'put' => ['ltp' => 180.00, 'iv' => 14.9],
+                    ],
+                    [
+                        'strike_price' => 25250,
+                        'call' => ['ltp' => 112.00, 'iv' => 14.0],
+                        'put' => ['ltp' => 152.10, 'iv' => 14.6],
+                    ],
+                ],
+            ]);
+        $this->app->instance(\App\Services\OptionChainService::class, $mockOptionChain);
+
+        $payload = [
+            'symbol' => 'NIFTY',
+            'expiry' => $expiry,
+            'legs' => [
+                ['id' => 'leg_ce', 'type' => 'CE', 'strike' => 25300, 'expiry' => $expiry, 'entryPrice' => 111.95],
+                ['id' => 'leg_pe', 'type' => 'PE', 'strike' => 25250, 'expiry' => $expiry, 'entryPrice' => 117.80],
+            ],
+        ];
+
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/strategy-builder/live-quotes', $payload);
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'symbol' => 'NIFTY',
+                'spot_price' => 25202.25,
+                'legs' => [
+                    'leg_ce' => ['ltp' => 88.40, 'instrument_token' => 16392001],
+                    'leg_pe' => ['ltp' => 152.10, 'instrument_token' => 16392002],
+                ],
+            ]);
+
+        $streamRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+            ->postJson('/api/trades/live-stream-config', array_merge($payload, ['mode' => 'builder']));
+
+        $streamRes->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'mode' => 'builder',
+                'spot_token' => 256265,
+                'initial_spot' => 25202.25,
+                'kite' => ['enabled' => true],
+                'tokens' => [256265, 16392001, 16392002],
+            ]);
+    }
 }

@@ -50,7 +50,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Trades Management
     Route::get('/trades/live-pnl', [TradeController::class, 'livePnl']);
-    Route::get('/trades/live-stream-config', [TradeController::class, 'liveStreamConfig']);
+    Route::match(['get', 'post'], '/trades/live-stream-config', [TradeController::class, 'liveStreamConfig']);
+    Route::post('/strategy-builder/live-quotes', [TradeController::class, 'builderLiveQuotes']);
     Route::get('/trades/all-ids', [TradeController::class, 'allIds']);
     Route::post('/trades/bulk-delete', [TradeController::class, 'bulkDestroy']);
     Route::post('/trades/bulk-import', [TradeController::class, 'bulkImport']);

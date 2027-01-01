@@ -13,6 +13,15 @@ use Illuminate\Support\Facades\Log;
 
 class LivePnlService
 {
+    protected const INDEX_SPOT_TOKENS = [
+        'NIFTY' => ['instrument_token' => 256265, 'exchange' => 'NSE'],
+        'BANKNIFTY' => ['instrument_token' => 260105, 'exchange' => 'NSE'],
+        'FINNIFTY' => ['instrument_token' => 257801, 'exchange' => 'NSE'],
+        'MIDCPNIFTY' => ['instrument_token' => 288009, 'exchange' => 'NSE'],
+        'SENSEX' => ['instrument_token' => 265, 'exchange' => 'BSE'],
+        'BANKEX' => ['instrument_token' => 274441, 'exchange' => 'BSE'],
+    ];
+
     public function __construct(
         protected OptionChainService $optionChainService,
         protected ZerodhaKiteService $kiteService
@@ -283,6 +292,246 @@ class LivePnlService
             'trades' => $streamTrades,
             'fallback_positions' => empty($fallbackPositions) ? (object) [] : $fallbackPositions,
             'total_open_count' => $eligibleTrades->count(),
+            'tokens' => array_map('intval', array_keys($tokenSet)),
+        ];
+    }
+
+    /**
+     * Resolve live spot & option leg quotes (LTP, IV, Kite instrument_token) for Strategy Builder legs.
+     */
+    public function getBuilderLiveQuotes(
+        User $user,
+        string $symbol,
+        array $legs,
+        ?string $defaultExpiry = null,
+        bool $forceRefresh = false
+    ): array {
+        $normSymbol = $this->normalizeIndexName($symbol);
+        $today = Carbon::today('Asia/Kolkata');
+        $chainsByExpiry = [];
+
+        $fetchChainForExpiry = function (?string $exp) use ($normSymbol, $forceRefresh, &$chainsByExpiry): ?array {
+            $cacheSubKey = $exp ?: 'nearest';
+            if (array_key_exists($cacheSubKey, $chainsByExpiry)) {
+                return $chainsByExpiry[$cacheSubKey];
+            }
+            $cacheKey = "live_pnl_oc_{$normSymbol}_{$cacheSubKey}";
+            if ($forceRefresh) {
+                Cache::forget($cacheKey);
+            }
+            $data = Cache::remember($cacheKey, 3, function () use ($normSymbol, $exp, $forceRefresh) {
+                return $this->optionChainService->getOptionChain($normSymbol, $exp, $forceRefresh);
+            });
+            $rawSrc = strtoupper((string) ($data['source'] ?? ''));
+            if (!is_array($data) || empty($data['chain']) || !str_contains($rawSrc, 'REAL_LIVE')) {
+                Cache::forget($cacheKey);
+                $chainsByExpiry[$cacheSubKey] = null;
+                return null;
+            }
+            $chainsByExpiry[$cacheSubKey] = $data;
+            return $data;
+        };
+
+        // Load primary Option Chain for spot price & default expiry quotes
+        $defaultExpNorm = $defaultExpiry ? Carbon::parse($defaultExpiry, 'Asia/Kolkata')->toDateString() : null;
+        if ($defaultExpNorm && $defaultExpNorm < $today->toDateString()) {
+            $defaultExpNorm = null;
+        }
+        $primaryChain = $fetchChainForExpiry($defaultExpNorm);
+
+        $spotPrice = isset($primaryChain['spot_price']) && (float) $primaryChain['spot_price'] > 0
+            ? round((float) $primaryChain['spot_price'], 2)
+            : null;
+        $spotChange = isset($primaryChain['spot_change']) ? round((float) $primaryChain['spot_change'], 2) : null;
+        $spotChangePct = isset($primaryChain['spot_change_pct']) ? round((float) $primaryChain['spot_change_pct'], 2) : null;
+
+        // Also check active Zerodha positions for held legs
+        $creds = $this->getActiveKiteCredentials($user);
+        $kiteCandidates = [];
+        if ($creds) {
+            try {
+                $cacheKey = "live_pnl_kite_positions_{$user->id}";
+                if ($forceRefresh) {
+                    Cache::forget($cacheKey);
+                }
+                $netPositions = Cache::remember($cacheKey, 2, function () use ($creds) {
+                    $posRes = Http::withHeaders($creds['headers'])->timeout(4)->get('https://api.kite.trade/portfolio/positions');
+                    return $posRes->successful() ? ($posRes->json('data.net') ?? []) : null;
+                });
+                if (is_array($netPositions)) {
+                    foreach ($netPositions as $pos) {
+                        $sym = (string) ($pos['tradingsymbol'] ?? '');
+                        $exch = strtoupper((string) ($pos['exchange'] ?? 'NFO'));
+                        $lastPrice = (float) ($pos['last_price'] ?? 0);
+                        if ($sym === '' || $lastPrice <= 0 || !in_array($exch, ['NFO', 'BFO', 'NSE', 'BSE'], true)) {
+                            continue;
+                        }
+                        $kiteCandidates[] = [
+                            'raw' => $pos,
+                            'parsed' => $this->kiteService->parseTradingSymbol($sym),
+                            'is_open_pos' => ((int) ($pos['quantity'] ?? 0)) !== 0,
+                            'inst_key' => "{$exch}:{$sym}",
+                            'last_price' => $lastPrice,
+                        ];
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::info('LivePnlService builder Kite fetch skipped: ' . $e->getMessage());
+            }
+        }
+
+        $resolvedLegs = [];
+        $usedSource = 'nse_live';
+
+        foreach ($legs as $idx => $leg) {
+            if (!is_array($leg)) {
+                continue;
+            }
+            $legKey = (string) ($leg['id'] ?? $idx);
+            $legType = strtoupper((string) ($leg['type'] ?? 'CE'));
+            $strike = (float) ($leg['strike'] ?? 0);
+            if (!in_array($legType, ['CE', 'PE'], true) || $strike <= 0) {
+                continue;
+            }
+
+            $legExp = !empty($leg['expiry'])
+                ? Carbon::parse((string) $leg['expiry'], 'Asia/Kolkata')->toDateString()
+                : $defaultExpNorm;
+            if ($legExp && $legExp < $today->toDateString()) {
+                $legExp = $defaultExpNorm;
+            }
+
+            $chain = $fetchChainForExpiry($legExp) ?? $primaryChain;
+            $ocLtp = null;
+            $ocIv = null;
+            if ($chain && !empty($chain['chain'])) {
+                foreach ($chain['chain'] as $row) {
+                    if (abs((float) ($row['strike_price'] ?? 0) - $strike) < 0.01) {
+                        $sideNode = $legType === 'PE' ? ($row['put'] ?? null) : ($row['call'] ?? null);
+                        if (is_array($sideNode)) {
+                            $ocLtp = isset($sideNode['ltp']) && (float) $sideNode['ltp'] > 0 ? round((float) $sideNode['ltp'], 2) : null;
+                            $ocIv = isset($sideNode['iv']) && (float) $sideNode['iv'] > 0 ? round((float) $sideNode['iv'], 2) : null;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            $ltp = $ocLtp;
+            $instToken = null;
+            $exch = in_array($normSymbol, ['SENSEX', 'BANKEX'], true) ? 'BFO' : 'NFO';
+            $tradingsymbol = null;
+
+            if (!empty($kiteCandidates)) {
+                $entryRef = (float) ($leg['entryPrice'] ?? $leg['ltp'] ?? 0);
+                $kMatch = $this->findBestKitePositionMatch($kiteCandidates, $normSymbol, $strike, $legType, $entryRef);
+                if ($kMatch) {
+                    $ltp = round((float) $kMatch['last_price'], 2);
+                    $instToken = !empty($kMatch['raw']['instrument_token']) ? (int) $kMatch['raw']['instrument_token'] : null;
+                    $exch = strtoupper((string) ($kMatch['raw']['exchange'] ?? $exch));
+                    $tradingsymbol = (string) ($kMatch['raw']['tradingsymbol'] ?? '');
+                    $usedSource = 'zerodha_kite';
+                }
+            }
+
+            if ($creds && !$instToken) {
+                $dumpMatch = $this->resolveInstrumentViaKiteDump($normSymbol, $legExp, $strike, $legType);
+                if ($dumpMatch) {
+                    $instToken = (int) $dumpMatch['instrument_token'];
+                    $exch = $dumpMatch['exchange'];
+                    $tradingsymbol = $dumpMatch['tradingsymbol'];
+                }
+            }
+
+            if ($ltp === null && !$instToken) {
+                continue;
+            }
+
+            $resolvedLegs[$legKey] = [
+                'id' => $leg['id'] ?? $legKey,
+                'ltp' => $ltp,
+                'iv' => $ocIv,
+                'instrument_token' => $instToken,
+                'exchange' => $exch,
+                'tradingsymbol' => $tradingsymbol ?: null,
+            ];
+        }
+
+        return [
+            'status' => 'success',
+            'timestamp' => Carbon::now('Asia/Kolkata')->toIso8601String(),
+            'source' => $usedSource,
+            'symbol' => $normSymbol,
+            'spot_price' => $spotPrice,
+            'spot_change' => $spotChange,
+            'spot_change_pct' => $spotChangePct,
+            'legs' => empty($resolvedLegs) ? (object) [] : $resolvedLegs,
+        ];
+    }
+
+    /**
+     * Build local WebSocket relay configuration for Strategy Builder spot + option legs.
+     */
+    public function getBuilderStreamConfig(
+        User $user,
+        string $symbol,
+        array $legs,
+        ?string $defaultExpiry = null
+    ): array {
+        $normSymbol = $this->normalizeIndexName($symbol);
+        $creds = $this->getActiveKiteCredentials($user);
+        $quotes = $this->getBuilderLiveQuotes($user, $normSymbol, $legs, $defaultExpiry, true);
+
+        if (!$creds) {
+            return [
+                'status' => 'success',
+                'mode' => 'builder',
+                'symbol' => $normSymbol,
+                'kite' => ['enabled' => false],
+                'builder_legs' => [],
+                'tokens' => [],
+            ];
+        }
+
+        $tokenSet = [];
+        $spotMeta = self::INDEX_SPOT_TOKENS[$normSymbol] ?? null;
+        if ($spotMeta && !empty($spotMeta['instrument_token'])) {
+            $tokenSet[(int) $spotMeta['instrument_token']] = true;
+        }
+
+        $builderLegs = [];
+        $legMap = is_array($quotes['legs']) ? $quotes['legs'] : (array) $quotes['legs'];
+        foreach ($legMap as $legKey => $item) {
+            $tok = isset($item['instrument_token']) ? (int) $item['instrument_token'] : null;
+            if ($tok) {
+                $tokenSet[$tok] = true;
+            }
+            $builderLegs[] = [
+                'key' => (string) $legKey,
+                'id' => $item['id'] ?? $legKey,
+                'instrument_token' => $tok,
+                'exchange' => $item['exchange'] ?? 'NFO',
+                'initial_ltp' => $item['ltp'] ?? null,
+                'iv' => $item['iv'] ?? null,
+            ];
+        }
+
+        return [
+            'status' => 'success',
+            'mode' => 'builder',
+            'symbol' => $normSymbol,
+            'spot_token' => $spotMeta['instrument_token'] ?? null,
+            'spot_exchange' => $spotMeta['exchange'] ?? 'NSE',
+            'initial_spot' => $quotes['spot_price'],
+            'spot_change' => $quotes['spot_change'],
+            'spot_change_pct' => $quotes['spot_change_pct'],
+            'kite' => [
+                'enabled' => !empty($tokenSet),
+                'api_key' => $creds['api_key'],
+                'access_token' => $creds['access_token'],
+                'ws_url' => 'wss://ws.kite.trade',
+            ],
+            'builder_legs' => $builderLegs,
             'tokens' => array_map('intval', array_keys($tokenSet)),
         ];
     }
@@ -718,7 +967,7 @@ class LivePnlService
                 if ($i === 0 || $line === '') {
                     continue;
                 }
-                $cols = str_getcsv($line);
+                $cols = str_getcsv($line, ',', '"', '\\');
                 if (count($cols) < 12) {
                     continue;
                 }

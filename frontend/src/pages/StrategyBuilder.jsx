@@ -14,11 +14,14 @@ import {
   PieChart,
   HelpCircle,
   Share2,
+  RotateCw,
+  Activity,
 } from 'lucide-react';
 import api from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { DEFAULT_INDEX_CONFIG, normalizeIndexSymbol } from '../utils/marketData';
 import { generatePayoffCurve } from '../utils/blackScholes';
+import { useBuilderLiveQuotes } from '../hooks/useBuilderLiveQuotes';
 import StrategyMetricsHeader from '../components/strategy-builder/StrategyMetricsHeader';
 import StrategyPayoffChart from '../components/strategy-builder/StrategyPayoffChart';
 import StrategyLegsTable from '../components/strategy-builder/StrategyLegsTable';
@@ -278,7 +281,7 @@ export default function StrategyBuilder() {
   const checkZerodhaStatus = useCallback(async () => {
     try {
       const res = await api.get('/zerodha/details');
-      if (res.data?.connected) {
+      if (res.data?.is_authenticated || res.data?.connected) {
         setZerodhaConnected(true);
         if (res.data.margins?.available_cash) {
           setAvailableMargin(res.data.margins.available_cash);
@@ -288,6 +291,68 @@ export default function StrategyBuilder() {
       // not connected or offline
     }
   }, []);
+
+  // Apply real-time WebSocket / Auto-5s spot & leg LTP updates cleanly
+  const handleLiveQuotesApplied = useCallback((quotePayload) => {
+    if (!quotePayload) return;
+
+    const nextSpot = Number(quotePayload.spot_price);
+    if (nextSpot > 0) {
+      setSpotPrice((prevSpot) => {
+        setTargetPrice((prevTarget) =>
+          !prevTarget || Math.abs(prevTarget - prevSpot) < 0.05 ? nextSpot : prevTarget
+        );
+        return nextSpot;
+      });
+    }
+    if (quotePayload.spot_change != null) {
+      setSpotChange(Number(quotePayload.spot_change));
+    }
+    if (quotePayload.spot_change_pct != null) {
+      setSpotChangePct(Number(quotePayload.spot_change_pct));
+    }
+
+    const legQuotes = quotePayload.legs;
+    if (legQuotes && typeof legQuotes === 'object') {
+      setLegs((prevLegs) => {
+        let changed = false;
+        const updated = prevLegs.map((leg, idx) => {
+          const q = legQuotes[String(leg.id ?? idx)];
+          if (!q || !(Number(q.ltp) > 0)) return leg;
+          const nextLtp = Number(q.ltp);
+          const nextIv = Number(q.iv) > 0 ? Number(q.iv) : leg.iv;
+          if (Math.abs(Number(leg.ltp || 0) - nextLtp) < 0.001 && nextIv === leg.iv) {
+            return leg;
+          }
+          changed = true;
+          return {
+            ...leg,
+            ltp: nextLtp,
+            iv: nextIv,
+          };
+        });
+        return changed ? updated : prevLegs;
+      });
+    }
+  }, []);
+
+  const {
+    liveMode,
+    setLiveMode,
+    streamMode,
+    liveSource,
+    liveUpdatedAt,
+    liveLoading,
+    isMarketOpen,
+    marketStatusReason,
+    refreshNow,
+  } = useBuilderLiveQuotes({
+    symbol,
+    expiry: selectedExpiry,
+    legs,
+    onQuotesApplied: handleLiveQuotesApplied,
+    autoRefreshMs: 5000,
+  });
 
   useEffect(() => {
     fetchMarketData(symbol);
@@ -389,7 +454,8 @@ export default function StrategyBuilder() {
     try {
       setImportingZerodha(true);
       const res = await api.get('/zerodha/details');
-      const positions = res.data?.positions || [];
+      const rawPositions = res.data?.positions;
+      const positions = Array.isArray(rawPositions) ? rawPositions : (rawPositions?.net || []);
       const openPositions = positions.filter((p) => Number(p.quantity) !== 0);
 
       if (openPositions.length === 0) {
@@ -472,8 +538,96 @@ export default function StrategyBuilder() {
           </div>
         </div>
 
-        {/* Right: Quick Action Buttons (Ready-made, Drafts, Import Zerodha) */}
-        <div className="flex items-center gap-2">
+        {/* Right: Live Feed Controls & Quick Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Live WS / Auto 5s / Pause Controls */}
+          <div className="flex items-center gap-1.5">
+            {liveSource && (
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300"
+                title={liveUpdatedAt ? `Last update: ${new Date(liveUpdatedAt).toLocaleTimeString()}` : 'Live LTP feed'}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${isMarketOpen && liveMode !== 'paused' ? 'bg-emerald-400 animate-pulse' : 'bg-emerald-400'}`} />
+                <Activity className="w-3 h-3 opacity-80" />
+                <span>
+                  {liveSource === 'zerodha_ws'
+                    ? 'Zerodha WS'
+                    : liveSource === 'zerodha_kite'
+                    ? 'Zerodha Live'
+                    : 'NSE Live'}
+                </span>
+              </span>
+            )}
+
+            {!isMarketOpen ? (
+              <span
+                className="px-2.5 py-1.5 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs font-semibold"
+                title={`${marketStatusReason} — Live updates paused until market opens`}
+              >
+                Market Closed
+              </span>
+            ) : (
+              <div
+                className="inline-flex items-center p-0.5 rounded-xl bg-[#0e1626] border border-[#1e293b] text-[11px] font-semibold"
+                role="group"
+                aria-label="Strategy Builder live P&L update mode"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLiveMode('ws')}
+                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                    liveMode === 'ws' && streamMode === 'ws'
+                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                      : liveMode === 'ws'
+                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                  title={
+                    liveMode === 'ws' && streamMode === 'polling'
+                      ? 'WebSocket unavailable right now — using Auto 5s fallback'
+                      : 'Stream real-time ticks over WebSocket'
+                  }
+                >
+                  {liveMode === 'ws' && streamMode === 'polling' ? 'WS → 5s' : 'Live WS'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveMode('polling')}
+                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                    liveMode === 'polling'
+                      ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                  title="Pause WebSocket and refresh live LTP every 5 seconds"
+                >
+                  Auto 5s
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveMode('paused')}
+                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                    liveMode === 'paused'
+                      ? 'bg-slate-700/60 text-slate-200 border border-slate-600/50'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                  title="Pause automatic live P&L updates"
+                >
+                  Pause
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={refreshNow}
+              disabled={liveLoading}
+              className="p-2 rounded-xl bg-[#0e1626] border border-slate-700/80 text-slate-300 hover:text-white hover:border-blue-500/40 transition-colors cursor-pointer disabled:opacity-50"
+              title="Refresh Live Spot, Leg LTP & P&L now"
+            >
+              <RotateCw className={`w-3.5 h-3.5 ${liveLoading ? 'animate-spin text-blue-400' : ''}`} />
+            </button>
+          </div>
+
           {/* Zerodha Quick Import */}
           {zerodhaConnected && (
             <button
@@ -532,6 +686,9 @@ export default function StrategyBuilder() {
             expiryDates={expiryDates}
             isBookedPnlVisible={isBookedPnlVisible}
             onToggleBookedPnl={() => setIsBookedPnlVisible(!isBookedPnlVisible)}
+            liveSource={liveSource}
+            isLiveActive={isMarketOpen && liveMode !== 'paused'}
+            liveUpdatedAt={liveUpdatedAt}
           />
 
           {/* Quick Draft Actions Card */}

@@ -141,10 +141,36 @@ class TradeController extends Controller
         }
 
         $user = $request->user();
+        if ($request->input('mode') === 'builder') {
+            $symbol = (string) $request->input('symbol', 'NIFTY');
+            $legs = is_array($request->input('legs')) ? $request->input('legs') : [];
+            $expiry = $request->input('expiry') ? (string) $request->input('expiry') : null;
+
+            return response()->json(
+                $this->livePnlService->getBuilderStreamConfig($user, $symbol, $legs, $expiry)
+            );
+        }
+
         $openTrades = $this->getFilteredOpenTrades($request, $user);
 
         return response()->json(
             $this->livePnlService->getLiveStreamConfig($user, $openTrades)
+        );
+    }
+
+    /**
+     * Fetch live spot & option leg quotes for Strategy Builder (Kite positions/dump + Option Chain fallback).
+     */
+    public function builderLiveQuotes(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $symbol = (string) $request->input('symbol', 'NIFTY');
+        $legs = is_array($request->input('legs')) ? $request->input('legs') : [];
+        $expiry = $request->input('expiry') ? (string) $request->input('expiry') : null;
+        $forceRefresh = $request->boolean('force', false);
+
+        return response()->json(
+            $this->livePnlService->getBuilderLiveQuotes($user, $symbol, $legs, $expiry, $forceRefresh)
         );
     }
 
